@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("DevLens")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+807420d41c2053d3f831897620b645737313a70e")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+0afe801a532db41eddd795581e70060adb95c390")]
 [assembly: System.Reflection.AssemblyProductAttribute("DevLens")]
 [assembly: System.Reflection.AssemblyTitleAttribute("DevLens")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
