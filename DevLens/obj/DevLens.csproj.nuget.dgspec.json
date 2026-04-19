@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\USER\\source\\repos\\DevLens\\DevLens\\DevLens.csproj": {}
+    "C:\\Users\\USER\\L3 Semester 2\\I3332\\Project\\devlens\\DevLens\\DevLens.csproj": {}
   },
   "projects": {
-    "C:\\Users\\USER\\source\\repos\\DevLens\\DevLens\\DevLens.csproj": {
+    "C:\\Users\\USER\\L3 Semester 2\\I3332\\Project\\devlens\\DevLens\\DevLens.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\USER\\source\\repos\\DevLens\\DevLens\\DevLens.csproj",
+        "projectUniqueName": "C:\\Users\\USER\\L3 Semester 2\\I3332\\Project\\devlens\\DevLens\\DevLens.csproj",
         "projectName": "DevLens",
-        "projectPath": "C:\\Users\\USER\\source\\repos\\DevLens\\DevLens\\DevLens.csproj",
+        "projectPath": "C:\\Users\\USER\\L3 Semester 2\\I3332\\Project\\devlens\\DevLens\\DevLens.csproj",
         "packagesPath": "C:\\Users\\USER\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\USER\\source\\repos\\DevLens\\DevLens\\obj\\",
+        "outputPath": "C:\\Users\\USER\\L3 Semester 2\\I3332\\Project\\devlens\\DevLens\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"

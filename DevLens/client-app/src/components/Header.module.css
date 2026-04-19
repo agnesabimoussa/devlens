@@ -1,0 +1,65 @@
+:root {
+  --header-height: 58px;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  min-height: var(--header-height);
+  display: flex;
+  align-items: center;
+  padding: 6px 14px;
+  background: #2b2b2b;
+  border-bottom: 1px solid #3a3a3a;
+  box-sizing: border-box;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  display: block;
+}
+
+.title {
+  margin: 0;
+  display: inline-flex;
+  align-items: baseline;
+  font-family: "Poppins", "Segoe UI", "Trebuchet MS", sans-serif;
+  font-size: 30px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+}
+
+.dev {
+  color: #0a2f86;
+}
+
+.lens {
+  color: #6ec8ff;
+}
+
+@media (max-width: 600px) {
+  .header {
+    min-height: 48px;
+    padding: 6px 10px;
+  }
+
+  .logo {
+    width: 24px;
+    height: 24px;
+  }
+
+  .title {
+    font-size: 24px;
+  }
+}

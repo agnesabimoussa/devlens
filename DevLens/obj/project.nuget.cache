@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "dgSpecHash": "sRnD42Oac1M=",
+  "dgSpecHash": "xeWZ8bjv0oo=",
   "success": true,
-  "projectFilePath": "C:\\Users\\USER\\source\\repos\\DevLens\\DevLens\\DevLens.csproj",
+  "projectFilePath": "C:\\Users\\USER\\L3 Semester 2\\I3332\\Project\\devlens\\DevLens\\DevLens.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\USER\\.nuget\\packages\\csvhelper\\33.1.0\\csvhelper.33.1.0.nupkg.sha512",
     "C:\\Users\\USER\\.nuget\\packages\\humanizer.core\\2.14.1\\humanizer.core.2.14.1.nupkg.sha512",
