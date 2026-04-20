@@ -9,6 +9,9 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+// remove
 app.MapGet("/api/hello", () => Results.Ok(new { message = "Hello from C#" }));
+// get from /login
+app.MapGet("/");
 app.MapFallbackToFile("index.html");
 app.Run();

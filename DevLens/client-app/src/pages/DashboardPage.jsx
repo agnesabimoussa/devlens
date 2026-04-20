@@ -1,3 +1,5 @@
+import { useLocation } from "react-router-dom";
+
 export default function DashboardPage() {
   return (
     <main>

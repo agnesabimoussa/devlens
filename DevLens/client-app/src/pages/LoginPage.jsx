@@ -23,6 +23,7 @@ export default function LoginPage() {
         return;
     }
     // 2) send to api
+    // todo: handle in c# backend instead
     try {
       const response = await fetch("https://api.github.com/user", {
         headers: {
@@ -32,6 +33,7 @@ export default function LoginPage() {
           "User-Agent": "DevLens",
         },
       });
+      // handle errors
       if (!response.ok) {
         switch(response.status) {
           case 401:
@@ -62,17 +64,31 @@ export default function LoginPage() {
       // }
       // mandatory to read user profile
       if (!scopes.includes("read:user")) {
-        setError('Token is missing the "read:user" scope.We are not able to read your profile information');
+        setError('Token is missing the "read:user" scope. We are not able to read your information');
         return;
       }
       // 4) use userInfo + token
-      const username = userInfo.login
+      const login = userInfo.login;
+      const profile = userInfo.avatar_url;
+      const name = userInfo.name;
+      const public_repos = userInfo.public_repos;
+      const hasRepoScope = scopes.includes("repo");
+      const private_repos = hasRepoScope? userInfo.total_private_repos : 0;
       // api call to fetch the pr commets from each repo and send to backend
       // console.log("Authenticated as:", userInfo.login);
       // console.log("Public repos:", userInfo.public_repos);
       // console.log("Private repos:", userInfo.total_private_repos);
       // redirect to dashbaord
-      navigate('/dashboard');
+      navigate('/sync',{
+        state:  {token: {token},
+                scopes: {scopes},
+                public_repos: {public_repos},
+                private_repos: {private_repos},
+                login: {login},
+                name: {name},
+                profile: {profile}}
+      });
+      // handle connection errors
     } catch (err) {
       setError('Network error. Please check your connection and try again');
       return;
