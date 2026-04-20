@@ -2,7 +2,7 @@ import Header from "../components/Header";
 import styles from "./LoginPage.module.css";
 import logo from "../assets/devlens_logo.png";
 import { useRef, useState } from "react";
-import {useNavigate} from 'react';
+import {useNavigate} from 'react-router-dom';
 import React from "react";
 
 export default function LoginPage() {

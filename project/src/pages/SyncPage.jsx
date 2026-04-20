@@ -1,10 +1,10 @@
 import { useState } from "react";
 import React from "react";
 // import { useNavigate } from "react-router-dom";
-import {useNavigate} from 'react';
-import {useLocation} from 'react';
+import {useNavigate} from 'react-router-dom';
+import {useLocation} from 'react-router-dom';
 // import { useLocation } from "react-router-dom";
-import { TailSpin } from "react-loader-spinner";
+// import { TailSpin } from "react-loader-spinner";
 import styles from "./SyncPage.module.css";
 import Header from "../components/Header";
 
@@ -34,13 +34,13 @@ export default function SyncPage() {
             <p className={styles.message}>
               Connecting to GitHub and loading your profile...
             </p>
-            <TailSpin
+            {/* <TailSpin
               height={42}
               width={42}
               color="#6ec8ff"
               ariaLabel="loading"
               wrapperClass={styles.spinner}
-            />
+            /> */}
           </div>
         )}
       </section>

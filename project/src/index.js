@@ -1,12 +1,12 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { BrowserRouter} from 'react-router-dom';
-import './index.css';
-import registerServiceWorker from './registerServiceWorker';
+import { BrowserRouter } from 'react-router-dom';
 import AppRouter from './routes/AppRouter';
+import './index.css';
 
 ReactDOM.render(
-    <BrowserRouter>
-        <AppRouter/>
-    </BrowserRouter>, document.getElementById('root'));
-registerServiceWorker();
+  <BrowserRouter>
+    <AppRouter />
+  </BrowserRouter>,
+  document.getElementById('root')
+);
