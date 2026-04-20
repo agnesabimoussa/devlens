@@ -1,0 +1,14 @@
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\bin\Debug\netcoreapp2.0\project.deps.json
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\bin\Debug\netcoreapp2.0\project.runtimeconfig.json
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\bin\Debug\netcoreapp2.0\project.runtimeconfig.dev.json
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\bin\Debug\netcoreapp2.0\project.dll
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\bin\Debug\netcoreapp2.0\project.pdb
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\obj\Debug\netcoreapp2.0\project.csproj.AssemblyReference.cache
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\obj\Debug\netcoreapp2.0\project.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\obj\Debug\netcoreapp2.0\project.AssemblyInfoInputs.cache
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\obj\Debug\netcoreapp2.0\project.AssemblyInfo.cs
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\obj\Debug\netcoreapp2.0\project.csproj.CoreCompileInputs.cache
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\obj\Debug\netcoreapp2.0\project.sourcelink.json
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\obj\Debug\netcoreapp2.0\project.dll
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\obj\Debug\netcoreapp2.0\project.pdb
+C:\Users\USER\L3 Semester 2\I3332\Project\devlens\project\obj\Debug\netcoreapp2.0\project.genruntimeconfig.cache
