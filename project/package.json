@@ -1,8 +1,10 @@
 {
+  "proxy": "http://localhost:5000",
   "name": "reactjsapp",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
+    "axios": "^1.15.1",
     "react": "17.0.2",
     "react-dom": "17.0.2",
     "react-loader-spinner": "^4.0.0",
@@ -10,7 +12,7 @@
     "react-scripts": "5.0.1"
   },
   "scripts": {
-    "start": "react-scripts start",
+    "start": "set NODE_OPTIONS=--max-http-header-size=32768 && react-scripts start",
     "build": "react-scripts build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"

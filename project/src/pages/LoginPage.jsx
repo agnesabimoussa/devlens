@@ -3,7 +3,6 @@ import styles from "./LoginPage.module.css";
 import logo from "../assets/devlens_logo.png";
 import { useRef, useState } from "react";
 import {useNavigate} from 'react-router-dom';
-import React from "react";
 
 export default function LoginPage() {
   const tokenRef = useRef(null);
@@ -69,17 +68,17 @@ export default function LoginPage() {
         return;
       }
       // 4) use userInfo + token
-      const login = userInfo.login;
-      const profile = userInfo.avatar_url;
-      const name = userInfo.name;
-      const public_repos = userInfo.public_repos;
+      const login = String(userInfo.login);
+      const profile = String(userInfo.avatar_url);
+      const name = String(userInfo.name);
+      const public_repos = parseInt(userInfo.public_repos);
       const hasRepoScope = scopes.includes("repo");
-      const private_repos = hasRepoScope? userInfo.total_private_repos : 0;
+      const private_repos = hasRepoScope? parseInt(userInfo.total_private_repos) : 0;
       // api call to fetch the pr commets from each repo and send to backend
       // console.log("Authenticated as:", userInfo.login);
       // console.log("Public repos:", userInfo.public_repos);
       // console.log("Private repos:", userInfo.total_private_repos);
-      // redirect to dashbaord
+      // redirect to dashboard
       navigate('/sync',{
         state:  {token: {token},
                 scopes: {scopes},
@@ -129,7 +128,7 @@ export default function LoginPage() {
           </label>
           <p className={styles.tokenHint}>
             Need a token?{" "}
-            <a href="https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=DevLens" className={styles.link}>
+            <a href="https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=DevLens" className={styles.link} target="_blank">
               Generate one on GitHub
             </a>{" "}
             {"-> "}

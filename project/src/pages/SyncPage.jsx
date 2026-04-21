@@ -1,28 +1,47 @@
-import { useState } from "react";
-import React from "react";
+import { useState, useEffect } from "react";
 // import { useNavigate } from "react-router-dom";
-import {useNavigate} from 'react-router-dom';
-import {useLocation} from 'react-router-dom';
-// import { useLocation } from "react-router-dom";
-// import { TailSpin } from "react-loader-spinner";
+import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
+import Loader from "react-loader-spinner";
 import styles from "./SyncPage.module.css";
 import Header from "../components/Header";
+import axios from 'axios';
 
 export default function SyncPage() {
   const navigate = useNavigate();
   const [isLoading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const location = useLocation();
   const { token, scopes, public_repos, private_repos, login, name, profile } =
     location.state || {};
-  //to be removed
-  console.log(token);
-  console.log(scopes);
-  console.log(public_repos);
-  console.log(private_repos);
-  console.log(login);
-  console.log(name);
-  console.log(profile);
-  // call to api endpoint in c# backend
+
+  useEffect(() => {
+    // 2. Call the API inside useEffect so it only runs once
+    axios.post('/api/sync/get-user', {
+      token: token,
+      scopes: scopes,
+      publicRepos: public_repos,
+      privateRepos: private_repos,
+      login: login,
+      name: name,
+      profile: profile
+    })
+      .then((response) => {
+        console.log("Backend response:", response.data);
+        // Wait a bit to show the loading spinner before finishing
+        setTimeout(() => {
+          setLoading(false);
+          navigate('/dashboard');
+        }, 1500);
+      })
+      .catch((error) => {
+        setError('Failed to connect to the backend. Please try again later');
+        setLoading(false);
+      });
+  }, [token, scopes, public_repos, private_repos, login, name, profile, navigate]);
+
+  // expect a response with either failure or success
+  // redirect to dashboard
 
   return (
     <main className={styles.page}>
@@ -34,13 +53,14 @@ export default function SyncPage() {
             <p className={styles.message}>
               Connecting to GitHub and loading your profile...
             </p>
-            {/* <TailSpin
+            <Loader
+              type="TailSpin"
               height={42}
               width={42}
               color="#6ec8ff"
               ariaLabel="loading"
               wrapperClass={styles.spinner}
-            /> */}
+            />
           </div>
         )}
       </section>
