@@ -12,20 +12,20 @@ export default function SyncPage() {
   const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const location = useLocation();
-  const { token, scopes, public_repos, private_repos, login, name, profile } =
-    location.state || {};
+  const { token, scopes, public_repos, private_repos, login, name, profile } = location.state || {};
 
   useEffect(() => {
     // Call the API inside useEffect so it only runs once
-    axios.post('/api/sync/get-user', {
-      token: token,
-      scopes: scopes,
-      publicRepos: public_repos,
-      privateRepos: private_repos,
-      login: login,
-      name: name,
-      profile: profile
-    })
+    const payload = {
+      token: token.token || token,
+      scopes: scopes.scopes || scopes,
+      publicRepos: public_repos.public_repos || public_repos,
+      privateRepos: private_repos.private_repos || private_repos,
+      login: login.login || login,
+      name: name.name || name,
+      profile: profile.profile || profile
+    };
+    axios.post('/api/sync/get-user', payload)
       .then((response) => {
         console.log("Backend response:", response.data);
         // Wait a bit to show the loading spinner before finishing
