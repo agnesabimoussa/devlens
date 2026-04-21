@@ -9,7 +9,20 @@ namespace project
         {
         }
 
-        // Add DbSet properties for your database tables here
-        // e.g., public DbSet<User> Users { get; set; }
+        // This allows you to query and save Users in the database
+        public DbSet<User> Users { get; set; }
+    }
+
+    // A data model representing the user table in your database
+    public class User
+    {
+        public int Id { get; set; }
+        public string GitHubLogin { get; set; }
+        public string Name { get; set; }
+        public string ProfileUrl { get; set; }
+        public int PublicRepos { get; set; }
+        public int PrivateRepos { get; set; }
+        public string Scopes { get; set; }
+        public string Token { get; set; }
     }
 }

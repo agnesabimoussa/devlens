@@ -16,7 +16,7 @@ export default function SyncPage() {
     location.state || {};
 
   useEffect(() => {
-    // 2. Call the API inside useEffect so it only runs once
+    // Call the API inside useEffect so it only runs once
     axios.post('/api/sync/get-user', {
       token: token,
       scopes: scopes,
