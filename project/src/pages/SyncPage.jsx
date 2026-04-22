@@ -27,11 +27,12 @@ export default function SyncPage() {
     };
     axios.post('/api/sync/get-user', payload)
       .then((response) => {
-        const response = response.data;
+        const result = response.data;
         // console.log(response.data);
         // redirect
         setLoading(false);
-        navigate('/dashboard/overview',{ state: { token, scopes, public_repos, private_repos, login, name, profile,  response} });
+        // Use a leading slash to navigate from the root
+        navigate('/dashboard', { state: { token, scopes, public_repos, private_repos, login, name, profile, result } });
       })
       .catch((error) => {
         setError('Failed to connect to the backend. Please try again later');
