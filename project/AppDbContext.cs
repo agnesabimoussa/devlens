@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 
+// to be implemented
+// decide on db structure and modify here
 namespace project
 {
     public class AppDbContext : DbContext
@@ -24,5 +26,10 @@ namespace project
         public int PrivateRepos { get; set; }
         public string Scopes { get; set; }
         public string Token { get; set; }
+    }
+
+    public class Repos
+    {
+
     }
 }

@@ -13,7 +13,7 @@ const routes = [
   { path: "/", element: <LoginPage /> },
   { path: "/sync", element: <SyncPage /> },
   { path: "/dashboard", element: <DashboardPage /> },
-  { path: 'dashboard/overview', elements: <OverviewPage /> },
+  { path: 'dashboard/overview', elements: <DashboardPage /> },
   { path: 'dashboard/trend', elements: <TrendPage /> },
   { path: 'dashboard/comments', elements: <CommentsPage /> },
   { path: 'dashboard/team', elements: <TeamPage /> },
