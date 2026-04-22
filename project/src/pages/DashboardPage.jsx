@@ -3,13 +3,12 @@ import Navbar from '../components/Navbar';
 import { useEffect } from 'react';
 
 // a function that gets the user info
-const getUserInfo = async() {
-
-}
+// const getUserInfo = async() {
+// }
 
 
 export default function DashboardPage() {
-  getUserInfo();
+  // getUserInfo();
   return (
     <main className={styles.page}>
       <Navbar />
