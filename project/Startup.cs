@@ -29,6 +29,7 @@ namespace project
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddMvc(options => options.EnableEndpointRouting = false);
+            services.AddHttpClient(); // Register HttpClient for dependency injection
             services.AddDbContext<AppDbContext>(options =>
             options.UseMySql(
             Configuration.GetConnectionString("DefaultConnection"),

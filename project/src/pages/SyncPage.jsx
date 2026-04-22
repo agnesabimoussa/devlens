@@ -27,8 +27,8 @@ export default function SyncPage() {
     };
     axios.post('/api/sync/get-user', payload)
       .then((response) => {
-        console.log("Backend response:", response.data);
-        // Wait a bit to show the loading spinner before finishing
+        console.log(response.data);
+        // redirect
         setTimeout(() => {
           setLoading(false);
           navigate('/dashboard');
@@ -40,13 +40,16 @@ export default function SyncPage() {
       });
   }, [token, scopes, public_repos, private_repos, login, name, profile, navigate]);
 
-  // expect a response with either failure or success
-  // redirect to dashboard
-
   return (
     <main className={styles.page}>
       <Header />
       <section className={styles.content}>
+        {/* error message clear */}
+        {error && (
+          <div className={styles.errorCard}>
+            <p className={styles.errorMessage}>{error}</p>
+          </div>
+        )}
         {/* loading spinner here */}
         {isLoading && (
           <div className={styles.loadingCard}>

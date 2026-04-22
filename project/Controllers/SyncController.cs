@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using MySql.Data.MySqlClient;
 using System;
+using System.Net.Http;
 
 
 // i need to do three things
@@ -28,11 +29,13 @@ namespace project.Controllers
     {
         private readonly IConfiguration _configuration;
         private readonly AppDbContext _context;
+        private readonly HttpClient _httpClient;
 
-        public SyncController(IConfiguration configuration, AppDbContext context)
+        public SyncController(IConfiguration configuration, AppDbContext context, HttpClient httpClient)
         {
             _configuration = configuration;
             _context = context;
+            _httpClient = httpClient;
         }
 
         // 2. The listener endpoint
@@ -50,14 +53,23 @@ namespace project.Controllers
                 PublicRepos = data.PublicRepos,
                 PrivateRepos = data.PrivateRepos,
                 Scopes = data.Scopes,
-                Token = data.Token
+                Token = data.Token // todo: encrypt this before saving in production
             };
 
             // Add to context and save
             _context.Users.Add(user);
             _context.SaveChanges();
 
-            return Ok(new { success = true, userId = user.Id });
+            // api call: GET https://api.github.com/user/repos?visibility=all&affiliation=owner,collaborator,organization_member&per_page=100 -> fetch repos
+            // api call: GET https://api.github.com/repos/{full_name}/pulls/comments?per_page=100&page={n} -> pull request comments for each repo
+            // Headers:
+            // Authorization: Bearer {token}
+            // Accept: application/vnd.github+json
+            // X-GitHub-Api-Version: 2022-11-28
+            // User-Agent: DevLens
+            return Ok("User data synced successfully");
         }
+
+        
     }
 }
