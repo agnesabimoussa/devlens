@@ -36,6 +36,15 @@ namespace project
             ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection"))
                     ));
             services.AddControllersWithViews();
+            services.AddDistributedMemoryCache(); // REQUIRED for Sessions
+            services.AddSession(options =>
+            {
+                // never expires for now
+                options.IdleTimeout = TimeSpan.FromDays(36500);
+                options.Cookie.HttpOnly = true;
+                options.Cookie.IsEssential = true;
+            });
+            services.AddHttpContextAccessor();
         }
 
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
@@ -43,6 +52,7 @@ namespace project
         {
             app.UseDefaultFiles();
             app.UseStaticFiles();
+            app.UseSession();
             app.UseMvc();
         }
     }

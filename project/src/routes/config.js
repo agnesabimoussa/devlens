@@ -1,3 +1,4 @@
+import App from "../pages/App";
 import DashboardPage from "../pages/DashboardPage";
 import LoginPage from "../pages/LoginPage";
 import SyncPage from '../pages/SyncPage';
@@ -10,7 +11,7 @@ import SettingsPage from '../pages/SettingsPage';
 
 
 const routes = [
-  { path: "/", element: <LoginPage /> },
+  { path: "/", element: <App/> },
   { path: "/sync", element: <SyncPage /> },
   {
     path: "/dashboard",

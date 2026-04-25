@@ -82,7 +82,7 @@ export default function LoginPage() {
 
   return (
     <main className={styles.page}>
-      <Header />
+      {/* <Header /> */}
       <div className={styles.content}>
         <div className={styles.hero}>
           <img className={styles.heroLogo} src={logo} alt="DevLens logo" />
@@ -122,8 +122,8 @@ export default function LoginPage() {
           <button type="submit" className={styles.button}>Connect GitHub</button>
           <div className={styles.divider} />
           <div className={styles.notice}>
-            <p>Your token is stored locally only.</p>
-            <p>DevLens never sends it to any server.</p>
+            <p>Your token is stored locally only. We never send it to any server. </p>
+            {/* <p>DevLens never sends it to any server.</p> */}
           </div>
         </form>
       </div>
