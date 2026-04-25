@@ -62,7 +62,7 @@ export default function LoginPage() {
       const public_repos = parseInt(userInfo.public_repos);
       const hasRepoScope = scopes.includes("repo");
       const private_repos = hasRepoScope ? parseInt(userInfo.total_private_repos || 0) : 0;
-      const user_info = { token, scopes, public_repos, private_repos, login, name, profile };
+      const user_info = {token, scopes, login, profile, name, public_repos, private_repos };
       setUserInfo(user_info);
     } catch (err) {
       setError('Network error. Please check your connection and try again');

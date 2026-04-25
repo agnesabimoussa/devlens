@@ -10,17 +10,29 @@ export default function SyncPage(props) {
   const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const handleSync = async(e) => {
+  const handleSync = async (e) => {
     const from = props.from;
-    if (from === 'home') {
+    if (from == 'home') {
       const token = props.token;
-      console.log(token);
-    }
-    else if (from === 'login') {
-      const userInfo = props.userInfo;
-      // console.log(userInfo);
       try {
-        const response = await axios.post('/api/sync/get-user', { userInfo });
+        const response = await axios.post('/api/sync/get-user-from-token', { SessionToken: token });
+        console.log(response.data);
+      } catch (error) {
+        setError('Failed to fetch user information.');
+      }
+    }
+    else if (from == 'login') {
+      const userInfo = props.userInfo;
+      try {
+        const response = await axios.post('/api/sync/get-user', {
+          Token: userInfo.token,
+          Login: userInfo.login,
+          Profile: userInfo.profile,
+          Name: userInfo.name,
+          PublicRepos: userInfo.public_repos,
+          PrivateRepos: userInfo.private_repos,
+          Scopes:userInfo.scopes // You might want to pass scopes here too if needed
+        });
         console.log(response.data);
       } catch (error) {
         setError('Failed to fetch user information.');
@@ -64,7 +76,7 @@ export default function SyncPage(props) {
             />
           </div>
         )}
-        {!isLoading && <DashboardPage/>}
+        {!isLoading && <DashboardPage />}
       </section>
     </main>
   );
