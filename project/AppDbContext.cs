@@ -28,9 +28,12 @@ namespace project
             modelBuilder.Entity<User>()
                 .HasIndex(u => u.GitHubLogin)
                 .IsUnique();
+            // unique SessionToken
+            modelBuilder.Entity<Session>()
+                .HasIndex(s => s.SessionToken)
+                .IsUnique();
             // UserId references Id
             modelBuilder.Entity<Session>()
-           // 0 or many sessions with one user
             .HasOne(s => s.User)       // Session has one User
             .WithMany(u => u.Sessions) // User has many Sessions
             .HasForeignKey(s => s.UserId);
@@ -79,7 +82,7 @@ namespace project
         public int Id {get; set; }
         public int UserId {get; set;}
         public User User { get; set; } // Navigation Property
-        public string SessionToken {get; set;}
+        public string SessionToken {get; set;} // unique
         public string GithubToken {get; set;}
         public string  Scopes {get; set;}
         public DateTime CreatedAt {get; set;} = DateTime.UtcNow;

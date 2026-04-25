@@ -1,62 +1,42 @@
 import { useState, useEffect } from "react";
-// import { useNavigate } from "react-router-dom";
-import { useNavigate } from 'react-router-dom';
-import { useLocation } from 'react-router-dom';
 import Loader from "react-loader-spinner";
 import styles from "./SyncPage.module.css";
 import Header from "../components/Header";
 import axios from 'axios';
+import DashboardPage from "./DashboardPage";
 
-// useEffect(() => {
-//   let isMounted = true; // Track mounting status
 
-//   fetchData().then(data => {
-//     if (isMounted) { // Only update state if component is still mounted
-//       setData(data);
-//     }
-//   });
-
-//   return () => {
-//     isMounted = false; // Cleanup: set flag to false when component unmounts
-//   };
-// }, []);
-
-export default function SyncPage() {
-  const navigate = useNavigate();
+export default function SyncPage(props) {
   const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const location = useLocation();
-  const { token, scopes, public_repos, private_repos, login, name, profile } = location.state || {};
+
+  const handleSync = async(e) => {
+    const from = props.from;
+    if (from === 'home') {
+      const token = props.token;
+      console.log(token);
+    }
+    else if (from === 'login') {
+      const userInfo = props.userInfo;
+      // console.log(userInfo);
+      try {
+        const response = await axios.post('/api/sync/get-user', { userInfo });
+        console.log(response.data);
+      } catch (error) {
+        setError('Failed to fetch user information.');
+      }
+    }
+    else {
+      setError('Invalid access.');
+    }
+    setLoading(false);
+  }
 
   useEffect(() => {
-    let isMounted = true;
-    // Call the API inside useEffect so it only runs once
-    const payload = {
-      token: token.token || token,
-      scopes: scopes.scopes || scopes,
-      publicRepos: public_repos.public_repos || public_repos,
-      privateRepos: private_repos.private_repos || private_repos,
-      login: login.login || login,
-      name: name.name || name,
-      profile: profile.profile || profile
-    };
-    axios.post('/api/sync/get-user', payload)
-      .then((response) => {
-        const result = response.data;
-        // console.log(response.data);
-        // redirect
-        setLoading(false);
-        // Use a leading slash to navigate from the root
-        navigate('/dashboard', { state: { token, scopes, public_repos, private_repos, login, name, profile, result } });
-      })
-      .catch((error) => {
-        setError('Failed to connect to the backend. Please try again later');
-        setLoading(false);
-      });
-    return () => {
-      isMounted = false; // Cleanup: set flag to false when component unmounts
-    };
-  }, [token, scopes, public_repos, private_repos, login, name, profile, navigate]);
+    setError(null);
+    setLoading(true);
+    handleSync();
+  }, []);
 
   return (
     <main className={styles.page}>
@@ -84,6 +64,7 @@ export default function SyncPage() {
             />
           </div>
         )}
+        {!isLoading && <DashboardPage/>}
       </section>
     </main>
   );

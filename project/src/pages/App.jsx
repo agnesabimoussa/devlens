@@ -1,36 +1,41 @@
 import { useEffect, useState } from "react";
 import LoginPage from "./LoginPage";
-import DashboardPage from "./DashboardPage";
+import SyncPage from "./SyncPage";
 
-
+// decide which component to show based on session exists or not
 export default function App() {
     const [isValid, setValid] = useState(null);
-    // decide which component to show based on session exists or not
+    const [token, setToken] = useState(null);
+    const [isLoading, setIsLoading] = useState(true);
+
     useEffect(() => {
         const checkSession = async () => {
             try {
                 const response = await fetch("/api/sync/check-session");
                 const data = await response.json();
                 console.log(data);
-                if (data.valid) {
+                if (data.valid){
                     setValid(true);
+                    setToken(data.token);
                 } else {
                     setValid(false);
                 }
             } catch (error) {
-                console.error("Session check failed:", error);
                 setValid(false);
+            } finally {
+                setIsLoading(false);
             }
         };
-
         checkSession();
     }, []);
 
+    if (isLoading) {
+        return <div>Loading...</div>;
+    }
+
     return (
-        <div>
-            {/* {isValid == null && <div>Loading...</div>} */}
-            {isValid == false && <LoginPage />}
-            {isValid == true && <DashboardPage />}
-        </div>
+        <>
+            {isValid ? <SyncPage from="home" token={token} /> : <LoginPage />}
+        </>
     );
 }
