@@ -7,6 +7,20 @@ import styles from "./SyncPage.module.css";
 import Header from "../components/Header";
 import axios from 'axios';
 
+// useEffect(() => {
+//   let isMounted = true; // Track mounting status
+
+//   fetchData().then(data => {
+//     if (isMounted) { // Only update state if component is still mounted
+//       setData(data);
+//     }
+//   });
+
+//   return () => {
+//     isMounted = false; // Cleanup: set flag to false when component unmounts
+//   };
+// }, []);
+
 export default function SyncPage() {
   const navigate = useNavigate();
   const [isLoading, setLoading] = useState(true);
@@ -15,6 +29,7 @@ export default function SyncPage() {
   const { token, scopes, public_repos, private_repos, login, name, profile } = location.state || {};
 
   useEffect(() => {
+    let isMounted = true;
     // Call the API inside useEffect so it only runs once
     const payload = {
       token: token.token || token,
@@ -38,19 +53,22 @@ export default function SyncPage() {
         setError('Failed to connect to the backend. Please try again later');
         setLoading(false);
       });
+    return () => {
+      isMounted = false; // Cleanup: set flag to false when component unmounts
+    };
   }, [token, scopes, public_repos, private_repos, login, name, profile, navigate]);
 
   return (
     <main className={styles.page}>
       <Header />
       <section className={styles.content}>
-        {/* error message clear */}
+        {/* error message*/}
         {error && (
           <div className={styles.errorCard}>
             <p className={styles.errorMessage}>{error}</p>
           </div>
         )}
-        {/* loading spinner here */}
+        {/* loading spinner*/}
         {isLoading && (
           <div className={styles.loadingCard}>
             <p className={styles.message}>

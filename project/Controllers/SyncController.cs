@@ -51,10 +51,10 @@ namespace project.Controllers
                 GitHubLogin = data.Login,
                 Name = data.Name,
                 ProfileUrl = data.Profile,
-                PublicRepos = data.PublicRepos,
-                PrivateRepos = data.PrivateRepos,
-                Scopes = data.Scopes,
-                Token = data.Token // todo: encrypt this before saving in production
+                // PublicRepos = data.PublicRepos,
+                // PrivateRepos = data.PrivateRepos,
+                // Scopes = data.Scopes,
+                // Token = data.Token // todo: encrypt this before saving in production
             };
             // Add to context and save
             _context.Users.Add(user);
@@ -63,7 +63,7 @@ namespace project.Controllers
             return Ok(new { result = results });
         }
 
-    // find user in db, call apis, store results in db, frontend read from db (return results here for now)
+    find user in db, call apis, store results in db, frontend read from db (return results here for now)
         public async Task<IActionResult> GetResults(int userId)
         {
             var user = await _context.Users.FindAsync(userId);
