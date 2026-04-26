@@ -17,18 +17,6 @@ using System.ComponentModel.Design;
 // todo: encrypt github token before log in db
 namespace project.Controllers
 {
-    //Define a class to represent the data Axios will send
-    // case: login
-    public class UserSyncData
-    {
-        public string Token { get; set; }
-        public string Scopes { get; set; }
-        public int PublicRepos { get; set; }
-        public int PrivateRepos { get; set; }
-        public string Login { get; set; }
-        public string Name { get; set; }
-        public string Profile { get; set; }
-    }
     // case: user has a session
     public class UserSessionToken
     {
@@ -70,13 +58,13 @@ namespace project.Controllers
             }
                 return Ok(new { valid = false });
             }
-            return Ok(new { valid = true, token = sessionToken });
+            return Ok(new { valid = true, session_token = sessionToken });
         }
 
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest payload)
         {
-            if (payload == null || string.IsNullOrEmpty(payload.GithubToken)) 
+            if (payload == null || string.IsNullOrEmpty(payload.GithubToken))
                 return BadRequest("Token is required");
             
             string githubToken = payload.GithubToken;
@@ -132,8 +120,8 @@ namespace project.Controllers
             string login = (string)userInfo.login;
             string name = (string)userInfo.name;
             string profile = (string)userInfo.avatar_url;
-            int publicRepos = (int?)userInfo.public_repos ?? 0;
-            int privateRepos = (int?)userInfo.total_private_repos ?? 0;
+            // int publicRepos = (int?)userInfo.public_repos ?? 0;
+            // int privateRepos = (int?)userInfo.total_private_repos ?? 0;
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.GitHubLogin == login);
             if (user == null)
@@ -163,96 +151,49 @@ namespace project.Controllers
 
             return Ok(new {
                 message = "Login successful",
-                token = finalSession.SessionToken,
-                userInfo = new {
-                    token = githubToken,
-                    login,
-                    name,
-                    profile,
-                    public_repos = publicRepos,
-                    private_repos = privateRepos,
-                }
+                session_token = finalSession.SessionToken
             });
         }
 
-        // case: login
-       // log user and session in db, call the function that does the work
+        // case: login/sync
+        // verifies user based on session token and performs synchronization
         [HttpPost("get-user")]
-        public async Task<IActionResult> GetUser([FromBody] UserSyncData data)
+        public async Task<IActionResult> GetUser([FromBody] UserSessionToken data)
         {
-            if (data == null) return BadRequest("No data received");
+            if (data == null || string.IsNullOrEmpty(data.SessionToken)) 
+                return BadRequest("No session token received");
             
-            // Check if user already exists based on GitHubLogin
-            var user = await _context.Users.FirstOrDefaultAsync(u => u.GitHubLogin == data.Login);
+            // Find session and include User details
+            var session = await _context.Sessions
+                .FirstOrDefaultAsync(s => s.SessionToken == data.SessionToken);
+            
+            if (session == null)
+            {
+                // If token is invalid/not found, clear the session cookie
+                _httpContextAccessor.HttpContext.Session.Remove("SessionToken");
+                return Unauthorized("Session expired or invalid. Please login again.");
+            }
+
+            // Verify the user exists
+            var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == session.UserId);
             if (user == null)
             {
-                // Delete stale session cookie if user doesn't exist
-                _httpContextAccessor.HttpContext.Session.Remove("SessionToken");
+                return NotFound("User associated with this session no longer exists.");
+            }
+
+            try 
+            {
+                // Update internal HTTP session just in case
+                _httpContextAccessor.HttpContext.Session.SetString("SessionToken", session.SessionToken);
                 
-                user = new User
-                {
-                    GitHubLogin = data.Login,
-                    Name = data.Name,
-                    ProfileUrl = data.Profile,
-                };
-                _context.Users.Add(user);
-                await _context.SaveChangesAsync();
+                // Execute the full sync and return results
+                return await GetResults(user.Id, session.SessionToken);
             }
-
-            // Find OR Create session
-            var session = await _context.Sessions.FirstOrDefaultAsync(s => s.GithubToken == data.Token);
-            
-            if (session == null)
+            catch (Exception ex)
             {
-                session = new Session
-                {
-                    UserId = user.Id,
-                    SessionToken = Guid.NewGuid().ToString(),
-                    GithubToken = data.Token,
-                    Scopes = data.Scopes
-                };
-                _context.Sessions.Add(session);
-                await _context.SaveChangesAsync();
+                // In a production app, log 'ex' here
+                return StatusCode(500, $"An error occurred during synchronization: {ex.Message}");
             }
-            else
-            {
-                // Ensure session is linked to correct user and update scopes
-                session.UserId = user.Id;
-                session.Scopes = data.Scopes;
-                await _context.SaveChangesAsync();
-            }
-
-            _httpContextAccessor.HttpContext.Session.SetString("SessionToken", session.SessionToken);
-            return await GetResults(user.Id, session.SessionToken);
-        }
-
-        // case: token
-        // receive token
-        // get UserId that has this token
-        // call GetResults with UserId
-        [HttpPost("get-user-from-token")]
-        public async Task<IActionResult> GetUserFromToken([FromBody] UserSessionToken data)
-        {
-            if (data == null) return BadRequest("No data received");
-            var session = await _context.Sessions.AsNoTracking().FirstOrDefaultAsync(s => s.SessionToken == data.SessionToken);
-            if (session == null)
-            {
-                _httpContextAccessor.HttpContext.Session.Remove("SessionToken");
-                return NotFound("Session not found");
-            }
-            // query to get the UserId that has this token
-            var userId = session.UserId;
-            // log new repos info in db (refetch)
-            // error here, fix later
-            // idea: save user info when you fetch from the first api in getResults
-            // var user_info = new UserInfos{
-            //     UserId = userId,
-            //     PublicRepos = data.PublicRepos,
-            //     PrivateRepos = data.PrivateRepos
-            // };
-            // _context.UserInfos.Add(user_info);
-            // await _context.SaveChangesAsync();
-            return await GetResults(userId, session.SessionToken);
         }
 
   // find user in db, call apis, store results in db, frontend read from db (return results here for now)

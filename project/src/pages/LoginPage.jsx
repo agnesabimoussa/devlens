@@ -37,8 +37,7 @@ export default function LoginPage() {
       }
 
       const data = await response.json();
-      console.log(data);
-      navigate("/sync", { state: { from: "login", userInfo: data.userInfo } });
+      navigate("/sync", { state: { session_token: data.session_token } });
     } catch (err) {
       setError('Network error. Please check your connection and try again');
     }

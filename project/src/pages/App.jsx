@@ -15,12 +15,11 @@ export default function App() {
             try {
                 const response = await fetch("/api/sync/check-session");
                 const data = await response.json();
-                console.log(data);
 
                 if (!isMounted) return;
 
                 if (data.valid) {
-                    navigate("/sync", { state: { from: "home", token: data.token } });
+                    navigate("/sync", { state: { session_token: data.session_token } });
                 } else {
                     navigate("/login");
                 }

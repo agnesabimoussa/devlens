@@ -11,56 +11,45 @@ export default function SyncPage() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const handleSync = async () => {
-    // Access state passed via navigate (from App.jsx or LoginPage.jsx)
-    const { from, token, userInfo } = location.state || {};
-
-    let userData = null;
-
-    if (from === 'home') {
-      try {
-        const response = await axios.post('/api/sync/get-user-from-token', { SessionToken: token });
-        userData = response.data;
-      } catch (error) {
-        setError('Failed to fetch user information.');
-        setLoading(false);
-        return;
-      }
-    }
-    else if (from === 'login') {
-      try {
-        const response = await axios.post('/api/sync/get-user', {
-          Token: userInfo.token,
-          Login: userInfo.login,
-          Profile: userInfo.profile,
-          Name: userInfo.name,
-          PublicRepos: userInfo.public_repos,
-          PrivateRepos: userInfo.private_repos,
-          Scopes: userInfo.scopes
-        });
-        userData = response.data;
-      } catch (error) {
-        setError(error.response?.data || 'Failed to fetch user information.');
-        setLoading(false);
-        return;
-      }
-    }
-    else {
-      setError('Invalid access.');
-      setLoading(false);
-      return;
-    }
-    console.log(userData);
-    if (userData) {
-      navigate("/dashboard");
-    }
-  }
-
   useEffect(() => {
+    let isMounted = true;
+
+    const handleSync = async () => {
+      // Access state passed via navigate (from App.jsx or LoginPage.jsx)
+      const { session_token } = location.state || {};
+
+      if (!session_token) {
+        if (isMounted) {
+          setError('Invalid access: Session token missing.');
+          setLoading(false);
+        }
+        return;
+      }
+
+      try {
+        // Consolidated endpoint handles both new logins and returning sessions
+        const response = await axios.post('/api/sync/get-user', { SessionToken: session_token });
+
+        if (isMounted && response.data) {
+          console.log("Sync complete:", response.data);
+          navigate("/dashboard");
+        }
+      } catch (error) {
+        if (isMounted) {
+          setError(error.response?.data || 'Failed to sync with GitHub. Please logout and try again.');
+          setLoading(false);
+        }
+      }
+    };
+
     setError(null);
     setLoading(true);
     handleSync();
-  }, []);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [location.state, navigate]);
 
   return (
     <main className={styles.page}>
