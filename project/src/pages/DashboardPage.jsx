@@ -3,7 +3,21 @@ import Navbar from '../components/Navbar';
 import { useEffect, useState } from 'react';
 
 export default function DashboardPage() {
+  // reloading this page should refetch from github
   const [error, setError] = useState(null);
+
+  const loadData = async () => {
+
+  }
+
+  const reloadData = () => {
+
+  }
+
+  useEffect(() => {
+    setError(null);
+    reloadData();
+  }, []);
 
   return (
     <main className={styles.page}>

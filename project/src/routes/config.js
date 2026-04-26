@@ -11,7 +11,8 @@ import SettingsPage from '../pages/SettingsPage';
 
 
 const routes = [
-  { path: "/", element: <App/> },
+  { path: "/", element: <App /> },
+  { path: "/login", element: <LoginPage /> },
   { path: "/sync", element: <SyncPage /> },
   {
     path: "/dashboard",

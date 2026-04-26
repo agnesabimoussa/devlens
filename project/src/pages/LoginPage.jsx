@@ -1,13 +1,12 @@
-import Header from "../components/Header";
 import styles from "./LoginPage.module.css";
 import logo from "../assets/devlens_logo.png";
 import { useRef, useState, useEffect } from "react";
-import SyncPage from "./SyncPage";
+import { useNavigate } from "react-router-dom";
 
 export default function LoginPage() {
   const tokenRef = useRef(null);
   const [error, setError] = useState(null);
-  const [userInfo, setUserInfo] = useState(null);
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
@@ -63,8 +62,8 @@ export default function LoginPage() {
       const public_repos = parseInt(userInfo.public_repos);
       const hasRepoScope = scopes.includes("repo");
       const private_repos = hasRepoScope ? parseInt(userInfo.total_private_repos || 0) : 0;
-      const user_info = {token, scopes, login, profile, name, public_repos, private_repos };
-      setUserInfo(user_info);
+      const user_info = { token, scopes, login, profile, name, public_repos, private_repos };
+      navigate("/sync", { state: { from: "login", userInfo: user_info } });
     } catch (err) {
       setError('Network error. Please check your connection and try again');
     }
@@ -72,58 +71,53 @@ export default function LoginPage() {
 
   useEffect(() => {
     setError(null);
-    setUserInfo(null);
   }, []);
 
   return (
     <main className={styles.page}>
-      {userInfo ? (
-        <SyncPage from="login" userInfo={userInfo} />
-      ) : (
-        <div className={styles.content}>
-          <div className={styles.hero}>
-            <img className={styles.heroLogo} src={logo} alt="DevLens logo" />
-            <div className={styles.heroText}>
-              <p className={styles.brandName}>
-                <span className={styles.dev}>Dev</span>
-                <span className={styles.lens}>Lens</span>
-              </p>
-              <p className={styles.slogan}>DEVELOPER GROWTH</p>
-            </div>
-          </div>
-
-          <p className={styles.subtitle}>
-            Connect your GitHub account to start tracking your code review patterns
-          </p>
-
-          {error && <p className={styles.errorMessage}>{error}</p>}
-
-          <form onSubmit={handleSubmit} className={styles.formCard}>
-            <label className={styles.label}>
-              GitHub personal access token
-              <input
-                className={styles.input}
-                type="text"
-                placeholder="ghp_xxxxxxxxxxxxx"
-                ref={tokenRef}
-              />
-            </label>
-            <p className={styles.tokenHint}>
-              Need a token?{" "}
-              <a href="https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=DevLens" className={styles.link} target="_blank">
-                Generate one on GitHub
-              </a>{" "}
-              {"-> "}
-              We've pre-selected the required scopes for you
+      <div className={styles.content}>
+        <div className={styles.hero}>
+          <img className={styles.heroLogo} src={logo} alt="DevLens logo" />
+          <div className={styles.heroText}>
+            <p className={styles.brandName}>
+              <span className={styles.dev}>Dev</span>
+              <span className={styles.lens}>Lens</span>
             </p>
-            <button type="submit" className={styles.button}>Connect GitHub</button>
-            <div className={styles.divider} />
-            <div className={styles.notice}>
-              <p>Your token is stored locally only. We never send it to any server. </p>
-            </div>
-          </form>
+            <p className={styles.slogan}>DEVELOPER GROWTH</p>
+          </div>
         </div>
-      )}
+
+        <p className={styles.subtitle}>
+          Connect your GitHub account to start tracking your code review patterns
+        </p>
+
+        {error && <p className={styles.errorMessage}>{error}</p>}
+
+        <form onSubmit={handleSubmit} className={styles.formCard}>
+          <label className={styles.label}>
+            GitHub personal access token
+            <input
+              className={styles.input}
+              type="text"
+              placeholder="ghp_xxxxxxxxxxxxx"
+              ref={tokenRef}
+            />
+          </label>
+          <p className={styles.tokenHint}>
+            Need a token?{" "}
+            <a href="https://github.com/settings/tokens/new?scopes=repo,read:org,read:user&description=DevLens" className={styles.link} target="_blank">
+              Generate one on GitHub
+            </a>{" "}
+            {"-> "}
+            We've pre-selected the required scopes for you
+          </p>
+          <button type="submit" className={styles.button}>Connect GitHub</button>
+          <div className={styles.divider} />
+          <div className={styles.notice}>
+            <p>Your token is stored locally only. We never send it to any server. </p>
+          </div>
+        </form>
+      </div>
     </main>
   );
 }

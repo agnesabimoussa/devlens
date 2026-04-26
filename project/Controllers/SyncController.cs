@@ -12,6 +12,7 @@ using Newtonsoft.Json.Linq;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using System.Xml;
+using System.ComponentModel.Design;
 
 // todo: encypt github token before log in db
 namespace project.Controllers
@@ -145,11 +146,34 @@ namespace project.Controllers
   // USER ID, SESSION
         public async Task<IActionResult> GetResults(int userId, string sessionToken)
         {
+            // Clean up old data for this user to prevent table exhaustion
+            var oldRepos = await _context.Repositories.Where(r => r.UserId == userId).ToListAsync();
+            if (oldRepos.Any())
+            {
+                var repoIds = oldRepos.Select(r => r.Id).ToList();
+                // Delete comments associated with these repos
+                var oldComments = await _context.ReviewComments.Where(c => repoIds.Contains(c.RepositoryId)).ToListAsync();
+                _context.ReviewComments.RemoveRange(oldComments);
+                // Delete the repos themselves
+                _context.Repositories.RemoveRange(oldRepos);
+            }
+            // Delete specific user info (like stats/metadata) associated with the user
+            var oldUserInfo = await _context.UserInfos.Where(ui => ui.UserId == userId).ToListAsync();
+            _context.UserInfos.RemoveRange(oldUserInfo);
+            await _context.SaveChangesAsync();
+
+            // Fetch fresh data
             var token = await _context.Sessions.Where(s => s.UserId == userId && s.SessionToken == sessionToken).Select(s => s.GithubToken).FirstOrDefaultAsync();
             if (token == null) {
                 _httpContextAccessor.HttpContext.Session.Remove("SessionToken");
                 return NotFound("User not found");
             }
+            // todo: remove old user info and repositories and review comments related to them for this user id
+                var old_repos = await _context.Repositories.Where(r => r.UserId == userId).ToListAsync();
+                _context.Repositories.RemoveRange(old_repos);
+                var old_user_info = await _context.UserInfos.Where(u => u.UserId == userId).ToListAsync();
+                _context.UserInfos.RemoveRange(old_user_info);
+                await _context.SaveChangesAsync();
             // Headers:
             // Authorization: Bearer {token}
             // Accept: application/vnd.github+json
@@ -176,8 +200,6 @@ namespace project.Controllers
             }
             // for each repo get comments
             var repos = JsonConvert.DeserializeObject<List<dynamic>>(content);
-            var private_repos = 0;
-            var public_repos = 0;
             foreach (var repo in repos)
             {
                 // Access repo name, type and creation date
@@ -185,23 +207,25 @@ namespace project.Controllers
                 string repoFullName = repo.full_name;
                 bool type = bool.Parse(repo.@private.ToString());
                 string creationDate = repo.created_at;
+                string status = "active";
+                bool archived = bool.Parse(repo.archived.ToString());
+                bool disabled = bool.Parse(repo.disabled.ToString());
+                if (archived) {
+                    status = "archived";
+                } else if (disabled) {
+                    status = "disabled";
+                }
                 var repository = new Repository{
                     UserId = userId,
                     Name = repoName,
                     FullName = repoFullName,
                     Type = type ? "private" : "public",
+                    Status = status,
                     CreatedAt = DateTime.Parse(creationDate)
                 };
                 // log repo in db
                 _context.Repositories.Add(repository);
                 await _context.SaveChangesAsync();
-
-                // log after end of for loop
-                if (type) {
-                    private_repos++;
-                } else {
-                    public_repos++;
-                }
 
                 // api call: GET https://api.github.com/repos/{full_name}/pulls/comments?per_page=100&page={n} -> pull request comments for each repo
                 // for each repo, we need to fetch the comments and store in the database
@@ -232,11 +256,21 @@ namespace project.Controllers
                     await _context.SaveChangesAsync();
                 }
             }
+            
+            // Calculate repo counts directly from the database
+            var db_public_repos = await _context.Repositories
+                .Where(r => r.UserId == userId && r.Type == "public")
+                .CountAsync();
+            
+            var db_private_repos = await _context.Repositories
+                .Where(r => r.UserId == userId && r.Type == "private")
+                .CountAsync();
+
             // log user info in db
             var user_info = new UserInfo{
                 UserId = userId,
-                PublicRepos = public_repos,
-                PrivateRepos = private_repos
+                PublicRepos = db_public_repos,
+                PrivateRepos = db_private_repos
             };
             _context.UserInfos.Add(user_info);
             await _context.SaveChangesAsync();
