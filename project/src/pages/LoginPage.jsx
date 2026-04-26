@@ -21,49 +21,24 @@ export default function LoginPage() {
       return;
     }
     setError(null);
-    // create api endpoint called login in backend and call it here, the endpoint takes the github token
     try {
-      const response = await fetch("https://api.github.com/user", {
+      const response = await fetch("/api/sync/login", {
+        method: "POST",
         headers: {
-          Authorization: `Bearer ${token}`,
-          Accept: "application/vnd.github+json",
-          "X-GitHub-Api-Version": "2022-11-28",
-          "User-Agent": "DevLens",
+          "Content-Type": "application/json",
         },
+        body: JSON.stringify({ GithubToken: String(token) })
       });
+
       if (!response.ok) {
-        switch (response.status) {
-          case 401:
-            setError('Please enter a valid token');
-            break;
-          case 403:
-            setError('Token does not have the required permissions');
-            break;
-          case 404:
-            setError('No permission to get user info for this token');
-            break;
-          default:
-            setError('Something went wrong');
-            break;
-        }
+        const errorText = await response.text();
+        setError(errorText || 'Failed to validate token');
         return;
       }
 
-      const userInfo = await response.json();
-      const scopes = response.headers.get("x-oauth-scopes") || "";
-      if (!scopes.includes("read:user")) {
-        setError('Token is missing the "read:user" scope. We are not able to read your information');
-        return;
-      }
-
-      const login = String(userInfo.login);
-      const profile = String(userInfo.avatar_url);
-      const name = String(userInfo.name || "");
-      const public_repos = parseInt(userInfo.public_repos);
-      const hasRepoScope = scopes.includes("repo");
-      const private_repos = hasRepoScope ? parseInt(userInfo.total_private_repos || 0) : 0;
-      const user_info = { token, scopes, login, profile, name, public_repos, private_repos };
-      navigate("/sync", { state: { from: "login", userInfo: user_info } });
+      const data = await response.json();
+      console.log(data);
+      navigate("/sync", { state: { from: "login", userInfo: data.userInfo } });
     } catch (err) {
       setError('Network error. Please check your connection and try again');
     }

@@ -40,7 +40,7 @@ export default function SyncPage() {
         });
         userData = response.data;
       } catch (error) {
-        setError('Failed to fetch user information.');
+        setError(error.response?.data || 'Failed to fetch user information.');
         setLoading(false);
         return;
       }
