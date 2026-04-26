@@ -99,7 +99,15 @@ namespace project.Controllers
             _context.Sessions.Add(session);
             await _context.SaveChangesAsync();
             _httpContextAccessor.HttpContext.Session.SetString("SessionToken", session.SessionToken);
-            var results = await GetResults(user.Id);
+            // log repos info
+            // var user_info = new UserInfos{
+            //     UserId = user.Id,
+            //     PublicRepos = data.PublicRepos,
+            //     PrivateRepos = data.PrivateRepos
+            // };
+            // _context.UserInfos.Add(user_info);
+            // await _context.SaveChangesAsync();
+            var results = await GetResults(user.Id, session.SessionToken);
             return Ok(new { result = results });
         }
 
@@ -117,16 +125,31 @@ namespace project.Controllers
                 _httpContextAccessor.HttpContext.Session.Remove("SessionToken");
                 return NotFound("Session not found");
             }
-            var results = await GetResults(session.UserId);
+            // query to get the UserId that has this token
+            var userId = session.UserId;
+            // log new repos info in db (refetch)
+            // error here, fix later
+            // idea: save user info when you fetch from the first api in getResults
+            // var user_info = new UserInfos{
+            //     UserId = userId,
+            //     PublicRepos = data.PublicRepos,
+            //     PrivateRepos = data.PrivateRepos
+            // };
+            // _context.UserInfos.Add(user_info);
+            // await _context.SaveChangesAsync();
+            var results = await GetResults(userId, session.SessionToken);
             return Ok(new { result = results });
         }
 
   // find user in db, call apis, store results in db, frontend read from db (return results here for now)
-        public async Task<IActionResult> GetResults(int userId)
+  // USER ID, SESSION
+        public async Task<IActionResult> GetResults(int userId, string sessionToken)
         {
-            var token = await _context.Sessions.Where(s => s.UserId == userId).Select(s => s.GithubToken).FirstOrDefaultAsync();
-            if (token == null) return NotFound("User not found");
-            var result = new List<object>();
+            var token = await _context.Sessions.Where(s => s.UserId == userId && s.SessionToken == sessionToken).Select(s => s.GithubToken).FirstOrDefaultAsync();
+            if (token == null) {
+                _httpContextAccessor.HttpContext.Session.Remove("SessionToken");
+                return NotFound("User not found");
+            }
             // Headers:
             // Authorization: Bearer {token}
             // Accept: application/vnd.github+json
@@ -151,43 +174,73 @@ namespace project.Controllers
             {
                 return Ok("No repositories found for this user.");
             }
-            // for each repo:
-            // get full_name and private values
-            // get all comments
-            // store in db (todo)
+            // for each repo get comments
             var repos = JsonConvert.DeserializeObject<List<dynamic>>(content);
+            var private_repos = 0;
+            var public_repos = 0;
             foreach (var repo in repos)
             {
-                // Access repo name and type
-                string repoName = repo.full_name;
+                // Access repo name, type and creation date
+                string repoName = repo.name;
+                string repoFullName = repo.full_name;
                 bool type = bool.Parse(repo.@private.ToString());
+                string creationDate = repo.created_at;
+                var repository = new Repository{
+                    UserId = userId,
+                    Name = repoName,
+                    FullName = repoFullName,
+                    Type = type ? "private" : "public",
+                    CreatedAt = DateTime.Parse(creationDate)
+                };
+                // log repo in db
+                _context.Repositories.Add(repository);
+                await _context.SaveChangesAsync();
+
+                // log after end of for loop
+                if (type) {
+                    private_repos++;
+                } else {
+                    public_repos++;
+                }
+
                 // api call: GET https://api.github.com/repos/{full_name}/pulls/comments?per_page=100&page={n} -> pull request comments for each repo
-                // for each repo, we need to fetch the comments and store in the database (repo name + comments)
+                // for each repo, we need to fetch the comments and store in the database
                 HttpResponseMessage commentsResponse = await _httpClient.GetAsync($"https://api.github.com/repos/{repoName}/pulls/comments?per_page=100");
-                if (!commentsResponse.IsSuccessStatusCode)
+                if (!commentsResponse.IsSuccessStatusCode )
                 {
                     continue; // Skip failed repo fetches
                 }
                 string commentsContent = await commentsResponse.Content.ReadAsStringAsync();
+                if (string.IsNullOrWhiteSpace(commentsContent) || commentsContent == "[]")
+                {
+                    continue; // No comments for this repo
+                }
                 var comments = JsonConvert.DeserializeObject<List<dynamic>>(commentsContent);
-                int pull_requests_count = 0;
                 foreach (var comment in comments)
                 {
-                    string commentText = comment.body;
-                    string authorName = comment.user.login;
-                    string creationDate = comment.created_at;
-                    pull_requests_count++;
-                    // Now you have the data you need for your database
-                    result.Add(new {
-                        repo = repoName,
-                        type = type ? "private" : "public",
-                        comment = commentText,
-                        author = authorName,
-                        created_at = creationDate
-                    });
+                    var review_comment = new ReviewComment{
+                        RepositoryId = repository.Id,
+                        GithubCommentId = comment.id,
+                        CommentBody = comment.body,
+                        GivenBy = comment.user.login,
+                        PullRequestUrl = comment.pull_request_url,
+                        FilePath = comment.path,
+                        CreatedAt = comment.created_at
+                    };
+                    // log comment in db
+                    _context.ReviewComments.Add(review_comment);
+                    await _context.SaveChangesAsync();
                 }
             }
-            return Ok(result);
+            // log user info in db
+            var user_info = new UserInfo{
+                UserId = userId,
+                PublicRepos = public_repos,
+                PrivateRepos = private_repos
+            };
+            _context.UserInfos.Add(user_info);
+            await _context.SaveChangesAsync();
+            return Ok("Sync completed successfully.");
         }
     }
 }

@@ -22,6 +22,7 @@ export default function LoginPage() {
       return;
     }
     setError(null);
+    // create api endpoint called login in backend and call it here, the endpoint takes the github token
     try {
       const response = await fetch("https://api.github.com/user", {
         headers: {

@@ -112,7 +112,7 @@ namespace project
         public string FullName {get; set;}
         public string Type {get; set;}
         public DateTime LastSyncedAt {get; set;} = DateTime.UtcNow;
-        public DateTime CreatedAt {get; set;} //creation date of repo
+        public DateTime CreatedAt {get; set;}
         public ICollection<ReviewComment> ReviewComments { get; set; } // Navigation Property
     }
 
