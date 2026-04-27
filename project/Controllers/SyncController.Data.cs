@@ -23,11 +23,9 @@ namespace project.Controllers
             { "UNKNOWN", "We were unable to classify the pull request comments received." }
         };
 
-        private static readonly Dictionary<string, int> REPOS_COMMENTS = new Dictionary<string, int>();
     
         [HttpPost("dashboard-data")]
         public async Task<IActionResult> GetDashboardData([FromBody] UserSessionToken data) {
-            REPOS_COMMENTS.Clear();
             if (data == null || string.IsNullOrEmpty(data.SessionToken))
                 return BadRequest("No session token received");
 
@@ -94,20 +92,6 @@ namespace project.Controllers
                 .Where(rc => rc.Repository.UserId == user.Id && (rc.Classification.Category == null || rc.Classification.Category == "UNKNOWN"))
                 .CountAsync();
 
-            // for each repo
-            // count comments
-            // append to dict
-            var repos = await _context.Repositories.AsNoTracking()
-                .Where(r => r.UserId == user.Id)
-                .ToListAsync();
-            foreach (var repo in repos) {
-                var commentCount = await _context.ReviewComments.AsNoTracking()
-                    .Where(rc => rc.RepositoryId == repo.Id)
-                    .CountAsync();
-                REPOS_COMMENTS[repo.Name] = commentCount;
-            }
-
-
             if (topClassification == "NAMING")
                 topClassification = "NAMING";
             else if (topClassification == "LOGIC")
@@ -142,9 +126,37 @@ namespace project.Controllers
                 TotalTestIssues = totalTestIssues,
                 TotalDocsIssues = totalDocsIssues,
                 TotalUnknownIssues = totalUnknownIssues,
-                TotalCommentsForEachRepo = REPOS_COMMENTS,
                 SyncedAt = lastSyncedAt == DateTime.MinValue ? "Never" : lastSyncedAt.ToString("o"),
             });
+        }
+
+        [HttpPost("comments-data")]
+        public async Task<IActionResult> GetCommentsData([FromBody] UserSessionToken data) {
+            if (data == null || string.IsNullOrEmpty(data.SessionToken))
+                return BadRequest("No session token received");
+
+            var session = await _context.Sessions.AsNoTracking()
+                .Include(s => s.User)
+                .FirstOrDefaultAsync(s => s.SessionToken == data.SessionToken);
+
+            if (session == null || session.User == null)
+                return Unauthorized("Invalid session token");
+
+            var userId = session.User.Id;
+
+            var repoData = await _context.Repositories
+                .AsNoTracking()
+                .Where(r => r.UserId == userId)
+                .Select(r => new {
+                    r.Name,
+                    Comments = r.ReviewComments.Select(rc => rc.CommentBody).ToList()
+                })
+                .Where(r => r.Comments.Any()) // Only include repositories that have comments
+                .ToListAsync();
+
+            var repo_comments = repoData.ToDictionary(x => x.Name, x => x.Comments);
+
+            return Ok(repo_comments);
         }
     }
 }

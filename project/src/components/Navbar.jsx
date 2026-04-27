@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'react';
 import styles from './Navbar.module.css';
 import logo from '../assets/devlens_logo.png';
+import links from './Navigation';
+
 
 export default function Navbar(props) {
     const [imgError, setImgError] = useState(false);
@@ -31,9 +33,13 @@ export default function Navbar(props) {
                 <div className={`${styles.navContent} ${isMenuOpen ? styles.navContentOpen : ''}`}>
                     <nav className={styles.nav}>
                         <ul className={styles.navList}>
-                            <li className={styles.navItem}> <a href="/dashboard/overview" className={styles.navLink} onClick={() => setIsMenuOpen(false)}> Overview </a> </li>
-                            <li className={styles.navItem}> <a href="/dashboard/comments" className={styles.navLink} onClick={() => setIsMenuOpen(false)}> Comments </a> </li>
-                            <li className={styles.navItem}> <a href="/dashboard/settings" className={styles.navLink} onClick={() => setIsMenuOpen(false)}> Settings </a> </li>
+                            {links.map((link, index) => (
+                                <li className={styles.navItem} key={index}>
+                                    <a href={link.path} className={styles.navLink} onClick={() => setIsMenuOpen(false)}>
+                                        {link.label}
+                                    </a>
+                                </li>
+                            ))}
                             <li className={styles.navItemMobileOnly}>
                                 <button onClick={(e) => { exportReport(e); setIsMenuOpen(false); }} className={styles.exportBtnMobile}> 
                                     Export Report 
@@ -46,17 +52,17 @@ export default function Navbar(props) {
                 <div className={styles.rightSection}>
                     <button onClick={exportReport} className={styles.exportBtn}> Export Report </button>
                     <div className={styles.userProfile}>
-                        {props.avatarUrl && !imgError && (
+                        {localStorage.getItem("avatarUrl") && !imgError && (
                             <div className={styles.profileCircle}>
                                 <img
-                                    src={props.avatarUrl}
-                                    alt={`@${props.name}`}
+                                    src={localStorage.getItem("avatarUrl")}
+                                    alt={`@${localStorage.getItem("name")}'s profile`}
                                     className={styles.profileImage}
                                     onError={() => setImgError(true)}
                                 />
                             </div>
                         )}
-                        <span className={styles.userName}>@{props.name}</span>
+                        <span className={styles.userName}>@{localStorage.getItem("name")}</span>
                     </div>
                 </div>
 

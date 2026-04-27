@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
-import Loader from "react-loader-spinner";
+import {useNavigate } from "react-router-dom";
+import { TailSpin } from "react-loader-spinner";
 import styles from "./SyncPage.module.css";
 import axios from 'axios';
 import logo from "../assets/devlens_logo.png";
@@ -8,7 +8,6 @@ import logo from "../assets/devlens_logo.png";
 export default function SyncPage() {
   const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const location = useLocation();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -16,7 +15,7 @@ export default function SyncPage() {
 
     const handleSync = async () => {
       // Access state passed via navigate or fallback to localStorage
-      const session_token = location.state?.session_token || localStorage.getItem("session_token");
+      const session_token = localStorage.getItem("session_token");
 
       if (!session_token) {
         if (isMounted) {
@@ -32,7 +31,7 @@ export default function SyncPage() {
 
         if (isMounted && response.data) {
           console.log("Sync complete:", response.data);
-          navigate("/dashboard", { state: { SessionToken: session_token } });
+          navigate("/dashboard/overview");
         }
       } catch (error) {
         if (isMounted) {
@@ -49,7 +48,7 @@ export default function SyncPage() {
     return () => {
       isMounted = false;
     };
-  }, [location.state, navigate]);
+  }, [navigate]);
 
   return (
     <main className={styles.page}>
@@ -78,10 +77,9 @@ export default function SyncPage() {
         {/* loading spinner without card wrapper */}
         {isLoading && !error && (
           <div className={styles.loadingContainer}>
-            <Loader
-              type="TailSpin"
-              height={50}
-              width={50}
+            <TailSpin
+              height="50"
+              width="50"
               color="#58a6ff"
               ariaLabel="loading"
               wrapperClass={styles.spinner}

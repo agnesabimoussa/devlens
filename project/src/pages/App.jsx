@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import Loader from "react-loader-spinner";
+import { TailSpin } from "react-loader-spinner";
 import styles from './App.module.css';
 
 // decide which component to show based on session exists or not
@@ -19,7 +19,8 @@ export default function App() {
                 if (!isMounted) return;
 
                 if (data.valid) {
-                    navigate("/sync", { state: { session_token: data.session_token } });
+                    localStorage.setItem("session_token", data.session_token);
+                    navigate("/sync");
                 } else {
                     navigate("/login");
                 }
@@ -39,10 +40,9 @@ export default function App() {
         return (
             <div className={styles.page}>
                 <div className={styles.loadingContainer}>
-                    <Loader
-                        type="TailSpin"
-                        height={50}
-                        width={50}
+                    <TailSpin
+                        height="50"
+                        width="50"
                         color="#58a6ff"
                         ariaLabel="loading"
                     />

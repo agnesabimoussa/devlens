@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { Card, DonutChart, ProgressBar, Text, Flex, Grid, Metric, BadgeDelta, Title } from '@tremor/react';
 import axios from 'axios';
 import { formatDistanceToNow, parseISO } from 'date-fns';
-import { useLocation } from 'react-router-dom';
 import styles from './DashboardPage.module.css';
 import Navbar from '../components/Navbar';
 
+// colors for each classification type
 const categoryColors = {
   Naming: "blue",
   Logic: "rose",
@@ -28,19 +28,10 @@ const categoryHexColors = {
   Unknown: "#6b7280"
 };
 
-const data = [
-  { name: 'Completed', value: 70 },
-  { name: 'In Progress', value: 20 },
-  { name: 'Pending', value: 10 },
-];
-
 export default function DashboardPage() {
-  // Try to get token from state, then fallback to localStorage
-  const { state } = useLocation();
-  const sessionTokenFromState = state?.SessionToken;
-  const sessionTokenFromStorage = localStorage.getItem("session_token");
-  const SessionToken = sessionTokenFromState || sessionTokenFromStorage;
-
+  // get session token
+  const SessionToken = localStorage.getItem("session_token") ;
+  // set states (received from backend)
   const [error, setError] = useState(null);
   const [isLoading, setLoading] = useState(true);
   const [avatarUrl, setAvatarUrl] = useState(null);
@@ -50,7 +41,8 @@ export default function DashboardPage() {
   const [totalRepos, setTotalRepos] = useState(0);
   const [topIssue, setTopIssue] = useState(null);
   const [tip, setTip] = useState(null);
-  // NAMING, LOGIC, PERFORMANCE, SECURITY, STYLE, TEST, DOCS
+  // possible classifications - NAMING, LOGIC, PERFORMANCE, SECURITY, STYLE, TEST, DOCS, UNKNOWN
+  // top classification = NO ISSUES -> no comments
   const [totalNamingIssues, setTotalNamingIssues] = useState(0);
   const [totalLogicIssues, setTotalLogicIssues] = useState(0);
   const [totalPerformanceIssues, setTotalPerformanceIssues] = useState(0);
@@ -75,27 +67,31 @@ export default function DashboardPage() {
     },
     {
       title: "Top Issue",
-      metric: topIssue?.toLowerCase() || "No issues found",
+      metric: topIssue || "NO ISSUES",
       delta: "Classification",
       deltaType: topIssue === "UNKNOWN" ? "moderateDecrease" : "unchanged",
     },
     {
       title: "Last Synced",
-      metric: syncDate && syncDate !== "Never" ? formatDistanceToNow(parseISO(syncDate), { addSuffix: true }) : "Never",
+      metric: syncDate && syncDate !== "Never" ? formatDistanceToNow(parseISO(syncDate), { addSuffix: true }).toUpperCase() : "Never",
       delta: "Status",
       deltaType: syncDate === "Never" ? "decrease" : "unchanged",
     },
   ];
 
+  // issue -> percentage
+  // donut chart data
   const chartData = [
-    { name: 'Naming', value: totalNamingIssues },
-    { name: 'Logic', value: totalLogicIssues },
-    { name: 'Performance', value: totalPerformanceIssues },
-    { name: 'Security', value: totalSecurityIssues },
-    { name: 'Style', value: totalStyleIssues },
-    { name: 'Test', value: totalTestIssues },
-    { name: 'Docs', value: totalDocsIssues },
+    { name: 'Naming', value: totalNamingIssues / totalComments * 100 || 0 },
+    { name: 'Logic', value: totalLogicIssues / totalComments * 100 || 0 },
+    { name: 'Performance', value: totalPerformanceIssues / totalComments * 100 || 0 },
+    { name: 'Security', value: totalSecurityIssues / totalComments * 100 || 0 },
+    { name: 'Style', value: totalStyleIssues / totalComments * 100 || 0 },
+    { name: 'Test', value: totalTestIssues / totalComments * 100 || 0 },
+    { name: 'Docs', value: totalDocsIssues / totalComments * 100 || 0 },
+    { name: 'Unknown', value: totalUnknownIssues / totalComments * 100 || 0 },
   ].filter(d => d.value > 0);
+
 
   // call get-dashboard-data endpoint to get the data for the dashboard
   const loadData = async () => {
@@ -111,6 +107,8 @@ export default function DashboardPage() {
 
       setAvatarUrl(d.avatarUrl);
       setName(d.name);
+      localStorage.setItem("name", d.name);
+      localStorage.setItem("avatarUrl", d.avatarUrl);
       setTotalComments(d.totalComments);
       setTotalRepos(d.totalRepos);
       setSyncDate(d.syncedAt);
@@ -137,13 +135,9 @@ export default function DashboardPage() {
     }
   }
 
-  const reloadData = () => {
-    loadData();
-  }
-
-  // refresh -> reset state and call api to fetch from github again
+  // refresh -> re-query database
   useEffect(() => {
-    reloadData();
+    loadData();
   }, []);
 
   return (
@@ -238,12 +232,13 @@ export default function DashboardPage() {
                 <Title className="text-zinc-100 text-sm font-semibold mb-4">Category Impact</Title>
                 <div className="space-y-4">
                   {[
-                    { label: 'Naming', count: totalNamingIssues, color: 'blue' },
-                    { label: 'Logic', count: totalLogicIssues, color: 'rose' },
-                    { label: 'Tests', count: totalTestIssues, color: 'emerald' },
-                    { label: 'Style', count: totalStyleIssues, color: 'violet' },
-                    { label: 'Performance', count: totalPerformanceIssues, color: 'amber' },
-                    { label: 'Security', count: totalSecurityIssues, color: 'red' },
+                    { label: 'Naming', count: totalNamingIssues},
+                    { label: 'Logic', count: totalLogicIssues},
+                    { label: 'Tests', count: totalTestIssues},
+                    { label: 'Style', count: totalStyleIssues},
+                    { label: 'Performance', count: totalPerformanceIssues},
+                    { label: 'Security', count: totalSecurityIssues},
+                    {label: 'Unknown', count: totalUnknownIssues}
                   ].map((category) => (
                     <div key={category.label}>
                       <Flex className="mb-1">
