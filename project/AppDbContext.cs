@@ -139,7 +139,6 @@ namespace project
         public int CommentId {get; set;} //FK
         public ReviewComment ReviewComment { get; set; } // Navigation Property
         public string Category {get; set;}
-        public float Confidence {get; set;}
         public DateTime ClassifiedAt {get; set;} = DateTime.UtcNow;
     }
 }

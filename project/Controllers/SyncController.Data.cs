@@ -1,0 +1,146 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Linq;
+using System;
+
+namespace project.Controllers
+{
+    // a function that returns data to display on dashboard
+    public partial class SyncController : Controller
+    {
+        private static readonly Dictionary<string, string> TIPS = new()
+        {
+            { "NAMING", "Consider using more descriptive variable and function names to improve code readability." },
+            { "LOGIC", "Review the logic in the function to ensure it correctly handles all edge cases." },
+            { "PERFORMANCE", "Consider optimizing performance for better resource management." },
+            { "SECURITY", "Ensure that user input is properly sanitized to prevent SQL injection." },
+            { "STYLE", "Follow consistent coding style guidelines for better maintainability." },
+            { "TEST", "Add unit tests to cover critical paths in the function." },
+            { "DOCS", "Include comments and documentation to explain complex sections of the code." },
+            { "UNKNOWN", "We were unable to classify the pull request comments received." }
+        };
+
+        private static readonly Dictionary<string, int> REPOS_COMMENTS = new Dictionary<string, int>();
+    
+        [HttpPost("dashboard-data")]
+        public async Task<IActionResult> GetDashboardData([FromBody] UserSessionToken data) {
+            REPOS_COMMENTS.Clear();
+            if (data == null || string.IsNullOrEmpty(data.SessionToken))
+                return BadRequest("No session token received");
+
+            var session = await _context.Sessions.AsNoTracking()
+                .Include(s => s.User)
+                    .ThenInclude(u => u.UserInfo)
+                .FirstOrDefaultAsync(s => s.SessionToken == data.SessionToken);
+
+            if (session == null || session.User == null)
+                return Unauthorized("Invalid session token");
+
+            var user = session.User;
+            var name = user.Name ?? user.GitHubLogin;
+            var avatarUrl = user.ProfileUrl;
+
+            var total_repos = await _context.Repositories.AsNoTracking()
+                .CountAsync(r => r.UserId == user.Id);
+            
+            var total_comments = await _context.ReviewComments.AsNoTracking()
+                .CountAsync(rc => rc.Repository.UserId == user.Id);
+
+            var repositorySyncDates = await _context.Repositories.AsNoTracking()
+                .Where(r => r.UserId == user.Id)
+                .Select(r => r.LastSyncedAt)
+                .ToListAsync();
+
+            var lastSyncedAt = repositorySyncDates.Any() 
+                ? repositorySyncDates.Max() 
+                : DateTime.MinValue;
+
+            var syncedAtString = lastSyncedAt == DateTime.MinValue ? "Never" : lastSyncedAt.ToString("o");
+
+             // top classification received accross all repos
+            var topClassification = await _context.ReviewComments.AsNoTracking()
+                .Where(rc => rc.Repository.UserId == user.Id)
+                .GroupBy(rc => rc.Classification.Category)
+                .OrderByDescending(g => g.Count())
+                .Select(g => g.Key)
+                .FirstOrDefaultAsync();
+
+            var totalNamingIssues = await _context.ReviewComments.AsNoTracking()
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "NAMING")
+                .CountAsync();
+            var totalLogicIssues = await _context.ReviewComments.AsNoTracking()
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "LOGIC")
+                .CountAsync();
+            var totalPerformanceIssues = await _context.ReviewComments.AsNoTracking()
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "PERFORMANCE")
+                .CountAsync();
+            var totalSecurityIssues = await _context.ReviewComments.AsNoTracking()
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "SECURITY")
+                .CountAsync();
+            var totalStyleIssues = await _context.ReviewComments.AsNoTracking()
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "STYLE")
+                .CountAsync();
+            var totalTestIssues = await _context.ReviewComments.AsNoTracking()
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "TEST")
+                .CountAsync();
+            var totalDocsIssues = await _context.ReviewComments.AsNoTracking()
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "DOCS")
+                .CountAsync();
+            var totalUnknownIssues = await _context.ReviewComments.AsNoTracking()
+                .Where(rc => rc.Repository.UserId == user.Id && (rc.Classification.Category == null || rc.Classification.Category == "UNKNOWN"))
+                .CountAsync();
+
+            // for each repo
+            // count comments
+            // append to dict
+            var repos = await _context.Repositories.AsNoTracking()
+                .Where(r => r.UserId == user.Id)
+                .ToListAsync();
+            foreach (var repo in repos) {
+                var commentCount = await _context.ReviewComments.AsNoTracking()
+                    .Where(rc => rc.RepositoryId == repo.Id)
+                    .CountAsync();
+                REPOS_COMMENTS[repo.Name] = commentCount;
+            }
+
+
+            if (topClassification == "NAMING")
+                topClassification = "NAMING";
+            else if (topClassification == "LOGIC")
+                topClassification = "LOGIC";
+            else if (topClassification == "PERFORMANCE")
+                topClassification = "PERFORMANCE";
+            else if (topClassification == "SECURITY")
+                topClassification = "SECURITY";
+            else if (topClassification == "STYLE")
+                topClassification = "STYLE";
+            else if (topClassification == "TEST")
+                topClassification = "TEST";
+            else if (topClassification == "DOCS")
+                topClassification = "DOCS";
+            else
+                topClassification = "UNKNOWN";
+
+            return Ok(new {
+                Name = name,
+                AvatarUrl = avatarUrl,
+                TotalRepos = total_repos,
+                TotalComments = total_comments,
+                TopClassification = topClassification,
+                Tip = TIPS.ContainsKey(topClassification) ? TIPS[topClassification] : TIPS["UNKNOWN"],
+                TotalNamingIssues = totalNamingIssues,
+                TotalLogicIssues = totalLogicIssues,
+                TotalPerformanceIssues = totalPerformanceIssues,
+                TotalSecurityIssues = totalSecurityIssues,
+                TotalStyleIssues = totalStyleIssues,
+                TotalTestIssues = totalTestIssues,
+                TotalDocsIssues = totalDocsIssues,
+                TotalUnknownIssues = totalUnknownIssues,
+                TotalCommentsForEachRepo = REPOS_COMMENTS,
+                SyncedAt = lastSyncedAt == DateTime.MinValue ? "Never" : lastSyncedAt.ToString("o"),
+            });
+        }
+    }
+}

@@ -1,6 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Extensions.Configuration;
-using MySql.Data.MySqlClient;
+using Microsoft.EntityFrameworkCore;
 using System;
 using System.Net.Http;
 using System.Net.Http.Headers;
@@ -8,59 +7,20 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Linq;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Microsoft.AspNetCore.Http;
-using Microsoft.EntityFrameworkCore;
-using System.Xml;
-using System.ComponentModel.Design;
+using Microsoft.SemanticKernel;
+using Microsoft.SemanticKernel.ChatCompletion;
 
-// todo: encrypt github token before log in db
 namespace project.Controllers
 {
-    // case: user has a session
-    public class UserSessionToken
+    // token authentication
+    public partial class SyncController : Controller
     {
-        public string SessionToken { get; set; }
-    }
-
-    public class LoginRequest
-    {
-        public string GithubToken { get; set; }
-    }
-
-    [Route("api/[controller]")]
-    public class SyncController : Controller
-    {
-        private readonly IConfiguration _configuration;
-        private readonly AppDbContext _context;
-        private readonly HttpClient _httpClient;
-        private readonly IHttpContextAccessor _httpContextAccessor;
-
-        public SyncController(IConfiguration configuration, AppDbContext context, HttpClient httpClient, IHttpContextAccessor httpContextAccessor)
+        private static readonly IReadOnlyList<string> ValidCategories = new List<string>
         {
-            _configuration = configuration;
-            _context = context;
-            _httpClient = httpClient;
-            _httpContextAccessor = httpContextAccessor;
-        }
-
-        // check if user has a session or needs a new one
-        [HttpGet("check-session")]
-        public async Task<IActionResult> CheckSession()
-        {
-            var sessionToken = _httpContextAccessor.HttpContext.Session.GetString("SessionToken");
-            var session = await _context.Sessions.AsNoTracking().FirstOrDefaultAsync(s => s.SessionToken == sessionToken);
-            if (string.IsNullOrEmpty(sessionToken) || session == null)
-            {
-                if (session == null)
-            {
-                _httpContextAccessor.HttpContext.Session.Remove("SessionToken");
-            }
-                return Ok(new { valid = false });
-            }
-            return Ok(new { valid = true, session_token = sessionToken });
-        }
-
+            "NAMING", "LOGIC", "PERFORMANCE", "SECURITY", "STYLE", "TEST", "DOCS", "UNKNOWN"
+        };
+        
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest payload)
         {
@@ -120,8 +80,6 @@ namespace project.Controllers
             string login = (string)userInfo.login;
             string name = (string)userInfo.name;
             string profile = (string)userInfo.avatar_url;
-            // int publicRepos = (int?)userInfo.public_repos ?? 0;
-            // int privateRepos = (int?)userInfo.total_private_repos ?? 0;
 
             var user = await _context.Users.FirstOrDefaultAsync(u => u.GitHubLogin == login);
             if (user == null)
@@ -155,12 +113,11 @@ namespace project.Controllers
             });
         }
 
-        // case: login/sync
-        // verifies user based on session token and performs synchronization
+        // get info based on the session token
         [HttpPost("get-user")]
         public async Task<IActionResult> GetUser([FromBody] UserSessionToken data)
         {
-            if (data == null || string.IsNullOrEmpty(data.SessionToken)) 
+            if (data == null || string.IsNullOrEmpty(data.SessionToken))
                 return BadRequest("No session token received");
             
             // Find session and include User details
@@ -181,7 +138,7 @@ namespace project.Controllers
                 return NotFound("User associated with this session no longer exists.");
             }
 
-            try 
+            try
             {
                 // Update internal HTTP session just in case
                 _httpContextAccessor.HttpContext.Session.SetString("SessionToken", session.SessionToken);
@@ -191,13 +148,12 @@ namespace project.Controllers
             }
             catch (Exception ex)
             {
-                // In a production app, log 'ex' here
                 return StatusCode(500, $"An error occurred during synchronization: {ex.Message}");
             }
         }
 
-  // find user in db, call apis, store results in db, frontend read from db (return results here for now)
-  // USER ID, SESSION
+        // find user in db, call apis, store results in db, frontend read from db (return results here for now)
+        // USER ID, SESSION
         public async Task<IActionResult> GetResults(int userId, string sessionToken)
         {
             // Clean up old data for this user to prevent table exhaustion
@@ -211,6 +167,7 @@ namespace project.Controllers
                 // Delete the repos themselves
                 _context.Repositories.RemoveRange(oldRepos);
             }
+            
             // Delete specific user info (like stats/metadata) associated with the user
             var oldUserInfo = await _context.UserInfos.Where(ui => ui.UserId == userId).ToListAsync();
             _context.UserInfos.RemoveRange(oldUserInfo);
@@ -222,17 +179,8 @@ namespace project.Controllers
                 _httpContextAccessor.HttpContext.Session.Remove("SessionToken");
                 return NotFound("User not found");
             }
-            // todo: remove old user info and repositories and review comments related to them for this user id
-                var old_repos = await _context.Repositories.Where(r => r.UserId == userId).ToListAsync();
-                _context.Repositories.RemoveRange(old_repos);
-                var old_user_info = await _context.UserInfos.Where(u => u.UserId == userId).ToListAsync();
-                _context.UserInfos.RemoveRange(old_user_info);
-                await _context.SaveChangesAsync();
-            // Headers:
-            // Authorization: Bearer {token}
-            // Accept: application/vnd.github+json
-            // X-GitHub-Api-Version: 2022-11-28
-            // User-Agent: DevLens
+
+            // Headers configuration
             _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
             _httpClient.DefaultRequestHeaders.Accept.Clear();
             _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
@@ -241,62 +189,59 @@ namespace project.Controllers
             {
                 _httpClient.DefaultRequestHeaders.Add("User-Agent", "DevLens");
             }
-            // api call: GET https://api.github.com/user/repos?visibility=all&affiliation=owner,collaborator,organization_member&per_page=100 -> fetch repos
+
+            // api call: GET https://api.github.com/user/repos
             HttpResponseMessage response = await _httpClient.GetAsync("https://api.github.com/user/repos?visibility=all&affiliation=owner,collaborator,organization_member&per_page=100");
             if (!response.IsSuccessStatusCode)
             {
                 return StatusCode((int)response.StatusCode, "Failed to fetch repositories from GitHub");
             }
+            
             string content = await response.Content.ReadAsStringAsync();
             if (string.IsNullOrWhiteSpace(content) || content == "[]")
             {
                 return Ok("No repositories found for this user.");
             }
+
             // for each repo get comments
             var repos = JsonConvert.DeserializeObject<List<dynamic>>(content);
             foreach (var repo in repos)
             {
-                // Access repo name, type and creation date
                 string repoName = repo.name;
                 string repoFullName = repo.full_name;
-                bool type = bool.Parse(repo.@private.ToString());
+                bool isPrivate = bool.Parse(repo.@private.ToString());
                 string creationDate = repo.created_at;
                 string status = "active";
                 bool archived = bool.Parse(repo.archived.ToString());
                 bool disabled = bool.Parse(repo.disabled.ToString());
-                if (archived) {
-                    status = "archived";
-                } else if (disabled) {
-                    status = "disabled";
-                }
+                
+                if (archived) status = "archived";
+                else if (disabled) status = "disabled";
+
                 var repository = new Repository{
                     UserId = userId,
                     Name = repoName,
                     FullName = repoFullName,
-                    Type = type ? "private" : "public",
+                    Type = isPrivate ? "private" : "public",
                     Status = status,
                     CreatedAt = DateTime.Parse(creationDate)
                 };
-                // log repo in db
+                
                 _context.Repositories.Add(repository);
                 await _context.SaveChangesAsync();
 
-                // api call: GET https://api.github.com/repos/{full_name}/pulls/comments?per_page=100&page={n} -> pull request comments for each repo
-                // for each repo, we need to fetch the comments and store in the database
+                // Fetch comments
                 HttpResponseMessage commentsResponse = await _httpClient.GetAsync($"https://api.github.com/repos/{repoName}/pulls/comments?per_page=100");
-                if (!commentsResponse.IsSuccessStatusCode )
-                {
-                    continue; // Skip failed repo fetches
-                }
+                if (!commentsResponse.IsSuccessStatusCode) continue;
+
                 string commentsContent = await commentsResponse.Content.ReadAsStringAsync();
-                if (string.IsNullOrWhiteSpace(commentsContent) || commentsContent == "[]")
-                {
-                    continue; // No comments for this repo
-                }
+                if (string.IsNullOrWhiteSpace(commentsContent) || commentsContent == "[]") continue;
+
                 var comments = JsonConvert.DeserializeObject<List<dynamic>>(commentsContent);
                 foreach (var comment in comments)
                 {
-                    var review_comment = new ReviewComment{
+                    // log comment
+                    var reviewComment = new ReviewComment{
                         RepositoryId = repository.Id,
                         GithubCommentId = comment.id,
                         CommentBody = comment.body,
@@ -305,22 +250,22 @@ namespace project.Controllers
                         FilePath = comment.path,
                         CreatedAt = comment.created_at
                     };
-                    // log comment in db
-                    _context.ReviewComments.Add(review_comment);
+                    _context.ReviewComments.Add(reviewComment);
+                    await _context.SaveChangesAsync();
+                    // log classification of comment
+                    var classification = new Classification {
+                        CommentId = reviewComment.Id,
+                        Category = await ClassifyComment(comment.body)
+                    };
+                    _context.Classifications.Add(classification);
                     await _context.SaveChangesAsync();
                 }
             }
             
-            // Calculate repo counts directly from the database
-            var db_public_repos = await _context.Repositories
-                .Where(r => r.UserId == userId && r.Type == "public")
-                .CountAsync();
-            
-            var db_private_repos = await _context.Repositories
-                .Where(r => r.UserId == userId && r.Type == "private")
-                .CountAsync();
+            // Final stats calculation
+            var db_public_repos = await _context.Repositories.Where(r => r.UserId == userId && r.Type == "public").CountAsync();
+            var db_private_repos = await _context.Repositories.Where(r => r.UserId == userId && r.Type == "private").CountAsync();
 
-            // log user info in db
             var user_info = new UserInfo{
                 UserId = userId,
                 PublicRepos = db_public_repos,
@@ -328,7 +273,38 @@ namespace project.Controllers
             };
             _context.UserInfos.Add(user_info);
             await _context.SaveChangesAsync();
+
             return Ok("Sync completed successfully.");
+        }
+
+        public async Task<string> ClassifyComment(string body)
+        {
+            if (string.IsNullOrWhiteSpace(body)) return "UNKNOWN";
+
+            string systemInstructions = @"
+                You are an expert software engineer analyzing code review comments.
+                Classify the comment into EXACTLY one of these categories:
+                NAMING, LOGIC, PERFORMANCE, SECURITY, STYLE, TEST, DOCS, UNKNOWN.
+                
+                Reply ONLY with the category name in UPPERCASE.";
+
+            var chatHistory = new ChatHistory(systemInstructions);
+            chatHistory.AddUserMessage(body);
+
+            try
+            {
+                var settings = new PromptExecutionSettings { FunctionChoiceBehavior = null };
+                var result = await _chatCompletionService.GetChatMessageContentAsync(chatHistory, settings);
+                
+                string content = result?.Content?.Trim().ToUpper() ?? "UNKNOWN";
+                
+                // Validate if content is one of the allowed categories
+                return ValidCategories.Contains(content) ? content : "UNKNOWN";
+            }
+            catch
+            {
+                return "UNKNOWN";
+            }
         }
     }
 }

@@ -37,6 +37,7 @@ export default function LoginPage() {
       }
 
       const data = await response.json();
+      localStorage.setItem("session_token", data.session_token);
       navigate("/sync", { state: { session_token: data.session_token } });
     } catch (err) {
       setError('Network error. Please check your connection and try again');

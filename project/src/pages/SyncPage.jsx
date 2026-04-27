@@ -15,8 +15,8 @@ export default function SyncPage() {
     let isMounted = true;
 
     const handleSync = async () => {
-      // Access state passed via navigate (from App.jsx or LoginPage.jsx)
-      const { session_token } = location.state || {};
+      // Access state passed via navigate or fallback to localStorage
+      const session_token = location.state?.session_token || localStorage.getItem("session_token");
 
       if (!session_token) {
         if (isMounted) {
@@ -32,7 +32,7 @@ export default function SyncPage() {
 
         if (isMounted && response.data) {
           console.log("Sync complete:", response.data);
-          navigate("/dashboard");
+          navigate("/dashboard", { state: { SessionToken: session_token } });
         }
       } catch (error) {
         if (isMounted) {

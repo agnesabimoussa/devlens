@@ -1,7 +1,12 @@
 import styles from './Navbar.module.css';
 import logo from '../assets/devlens_logo.png';
 
-export default function Navbar() {
+export default function Navbar(props) {
+    // call an endpoint that will do and dowload the report
+    const exportReport = async (e) => {
+        e.preventDefault();
+    }
+
     return (
         <header className={styles.header}>
             <div className={styles.logoSection}>
@@ -15,16 +20,16 @@ export default function Navbar() {
             <nav className={styles.nav}>
                 <ul className={styles.navList}>
                     <li className={styles.navItem}> <a href="/dashboard/overview" className={styles.navLink}> Overview </a> </li>
-                    <li className={styles.navItem}> <a href="/dashboard/trend" className={styles.navLink}> Trend </a> </li>
                     <li className={styles.navItem}> <a href="/dashboard/comments" className={styles.navLink}> Comments </a> </li>
-                    <li className={styles.navItem}> <a href="/dashboard/team" className={styles.navLink}> Team </a> </li>
                     <li className={styles.navItem}> <a href="/dashboard/settings" className={styles.navLink}> Settings </a> </li>
                 </ul>
             </nav>
 
             <div className={styles.rightSection}>
-                <a href="/dashboard/sync-settings" className={styles.syncBtn}> Sync </a>
-                <div className={styles.profileCircle}>JD</div>
+                <button onClick={exportReport} className={styles.exportBtn}> Export Report </button>
+                <div className={styles.profileCircle}>
+                    <img src={props.avatarUrl} alt={props.name} className={styles.profileImage} />
+                </div>
             </div>
         </header>
     );

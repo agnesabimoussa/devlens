@@ -8,6 +8,8 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.SemanticKernel;
+using Microsoft.SemanticKernel.ChatCompletion;
 
 namespace project
 {
@@ -30,7 +32,15 @@ namespace project
         {
             services.AddMvc(options => options.EnableEndpointRouting = false);
             services.AddHttpClient(); // Register HttpClient for dependency injection
+
+            services.AddKernel()
+                .AddOllamaChatCompletion(
+                    endpoint: new Uri("http://localhost:11434"),
+                    modelId: "gemma3:27b-cloud"
+                );
+            
             services.AddDbContext<AppDbContext>(options =>
+            // ... (rest of the code)
             options.UseMySql(
             Configuration.GetConnectionString("DefaultConnection"),
             ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection"))
