@@ -19,6 +19,7 @@ namespace project.Controllers
             { "STYLE", "Follow consistent coding style guidelines for better maintainability." },
             { "TEST", "Add unit tests to cover critical paths in the function." },
             { "DOCS", "Include comments and documentation to explain complex sections of the code." },
+            { "NO ISSUES", "Great job! No issues found in your repositories." },
             { "UNKNOWN", "We were unable to classify the pull request comments received." }
         };
 
@@ -39,11 +40,12 @@ namespace project.Controllers
                 return Unauthorized("Invalid session token");
 
             var user = session.User;
-            var name = user.Name ?? user.GitHubLogin;
+            var name = user.GitHubLogin;
             var avatarUrl = user.ProfileUrl;
 
+            // fetch status = active repos
             var total_repos = await _context.Repositories.AsNoTracking()
-                .CountAsync(r => r.UserId == user.Id);
+                .CountAsync(r => r.UserId == user.Id && r.Status == "active");
             
             var total_comments = await _context.ReviewComments.AsNoTracking()
                 .CountAsync(rc => rc.Repository.UserId == user.Id);
@@ -120,6 +122,8 @@ namespace project.Controllers
                 topClassification = "TEST";
             else if (topClassification == "DOCS")
                 topClassification = "DOCS";
+            else if (total_comments == 0)
+                topClassification = "NO ISSUES";
             else
                 topClassification = "UNKNOWN";
 

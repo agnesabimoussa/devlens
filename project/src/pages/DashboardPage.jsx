@@ -6,6 +6,28 @@ import { useLocation } from 'react-router-dom';
 import styles from './DashboardPage.module.css';
 import Navbar from '../components/Navbar';
 
+const categoryColors = {
+  Naming: "blue",
+  Logic: "rose",
+  Performance: "amber",
+  Security: "red",
+  Style: "violet",
+  Test: "emerald",
+  Docs: "cyan",
+  Unknown: "gray"
+};
+
+const categoryHexColors = {
+  Naming: "#3b82f6",
+  Logic: "#f43f5e",
+  Performance: "#fbbf24",
+  Security: "#ef4444",
+  Style: "#8b5cf6",
+  Test: "#10b981",
+  Docs: "#06b6d4",
+  Unknown: "#6b7280"
+};
+
 const data = [
   { name: 'Completed', value: 70 },
   { name: 'In Progress', value: 20 },
@@ -53,7 +75,7 @@ export default function DashboardPage() {
     },
     {
       title: "Top Issue",
-      metric: topIssue || "None",
+      metric: topIssue?.toLowerCase() || "No issues found",
       delta: "Classification",
       deltaType: topIssue === "UNKNOWN" ? "moderateDecrease" : "unchanged",
     },
@@ -78,7 +100,7 @@ export default function DashboardPage() {
   // call get-dashboard-data endpoint to get the data for the dashboard
   const loadData = async () => {
     if (!SessionToken) {
-      console.error("No SessionToken found in location.state");
+      console.error("No session found");
       setError("Please log in again to access the dashboard.");
       setLoading(false);
       return;
@@ -137,59 +159,104 @@ export default function DashboardPage() {
             <p className={styles.errorMessage}>{error}</p>
           </div>
         ) : (
-          <div className="p-8">
-            <Title className="text-3xl font-bold">Project Insights</Title>
-            <Text>Welcome back, {name}. Review your code quality metrics below.</Text>
+          <div className="w-full max-w-6xl mx-auto px-4 py-8">
+            <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-2">
+              <div>
+                <Title className="text-2xl font-bold text-white tracking-tight">Your dashboard </Title>
+                <Text className="text-zinc-500 mt-1 text-sm">
+                  {totalComments} comments across {totalRepos} repos • Last synced {syncDate && syncDate !== "Never" ? formatDistanceToNow(parseISO(syncDate), { addSuffix: true }) : "Never"}
+                </Text>
+              </div>
+            </div>
 
-            <Grid numItemsSm={2} numItemsLg={4} className="gap-6 mt-6">
+            <Grid numItemsSm={2} numItemsLg={4} className="gap-4 mb-6">
               {kpiData.map((item) => (
-                <Card key={item.title}>
-                  <Text>{item.title}</Text>
-                  <Flex justifyContent="start" alignItems="baseline" className="space-x-3 truncate">
-                    <Metric>{item.metric}</Metric>
-                    <BadgeDelta deltaType={item.deltaType}>{item.delta}</BadgeDelta>
+                <Card key={item.title} className="bg-zinc-900 border-zinc-800 p-4">
+                  <Text className="text-zinc-500 font-medium uppercase tracking-wider text-[10px]">{item.title}</Text>
+                  <Flex justifyContent="start" alignItems="baseline" className="space-x-2 mt-1">
+                    <Metric className="text-xl text-white font-bold">{item.metric}</Metric>
+                    <BadgeDelta deltaType={item.deltaType} className="scale-75 origin-left">{item.delta}</BadgeDelta>
                   </Flex>
                 </Card>
               ))}
             </Grid>
 
-            {tip && (
-              <Card className="mt-8 bg-blue-50 border-blue-200">
-                <Text className="font-semibold text-blue-800">Recommendation Based on Top Issues:</Text>
-                <Text className="mt-1 text-blue-700 italic">"{tip}"</Text>
-              </Card>
-            )}
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full max-w-6xl mt-8">
-              <Card>
-                <Title>Issue Distribution</Title>
-                <DonutChart
-                  className="mt-6"
-                  data={chartData.length > 0 ? chartData : [{ name: 'No Issues', value: 1 }]}
-                  category="value"
-                  index="name"
-                  colors={["blue", "cyan", "indigo", "rose", "emerald", "amber", "gray"]}
-                />
-              </Card>
-
-              <Card>
-                <Title>Knowledge Repository Health</Title>
-                <Text className="mt-4">Quality Analysis Coverage</Text>
-                <ProgressBar value={totalComments > 0 ? 100 : 0} className="mt-2" color="blue" />
-
-                <div className="mt-8">
-                  <Text>Issue Classification Balance</Text>
-                  <Flex className="mt-4">
-                    <Text>Critical (Logic/Security)</Text>
-                    <Text>{totalComments > 0 ? Math.round(((totalLogicIssues + totalSecurityIssues) / totalComments) * 100) : 0}%</Text>
+            <Grid numItemsLg={3} className="gap-4 mb-8">
+              {topIssue && topIssue !== "NO ISSUES" && (
+                <Card className="bg-blue-500/5 border-blue-500/10 p-4">
+                  <Flex justifyContent="start" className="space-x-2">
+                    <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                    <Text className="text-blue-400 font-bold uppercase text-[10px]">Top Issue</Text>
                   </Flex>
-                  <ProgressBar value={totalComments > 0 ? ((totalLogicIssues + totalSecurityIssues) / totalComments) * 100 : 0} className="mt-2" color="rose" />
+                  <Text className="mt-2 text-zinc-300 text-xs leading-relaxed">
+                    {totalComments > 0 ? (totalNamingIssues / totalComments * 100).toFixed(0) : 0}% of comments are about <span className="text-blue-400 font-semibold">{topIssue.toLowerCase()}</span>.
+                  </Text>
+                </Card>
+              )}
 
-                  <Flex className="mt-4">
-                    <Text>Maintainability (Naming/Style/Docs)</Text>
-                    <Text>{totalComments > 0 ? Math.round(((totalNamingIssues + totalStyleIssues + totalDocsIssues) / totalComments) * 100) : 0}%</Text>
-                  </Flex>
-                  <ProgressBar value={totalComments > 0 ? ((totalNamingIssues + totalStyleIssues + totalDocsIssues) / totalComments) * 100 : 0} className="mt-2" color="emerald" />
+              <Card className="bg-emerald-500/5 border-emerald-500/10 p-4">
+                <Flex justifyContent="start" className="space-x-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  <Text className="text-emerald-400 font-bold uppercase text-[10px]">Achievement</Text>
+                </Flex>
+                <Text className="mt-2 text-zinc-300 text-xs leading-relaxed">
+                  {totalComments === 0 ? "Zero open comments! High quality maintained." : "Actively monitoring " + totalRepos + " repositories."}
+                </Text>
+              </Card>
+
+              <Card className="bg-orange-500/5 border-orange-500/10 p-4">
+                <Flex justifyContent="start" className="space-x-2">
+                  <div className="w-1.5 h-1.5 rounded-full bg-orange-500" />
+                  <Text className="text-orange-400 font-bold uppercase text-[10px]">Focus this month</Text>
+                </Flex>
+                <Text className="mt-2 text-zinc-300 text-xs leading-relaxed italic line-clamp-2">
+                  "{tip || "Keep maintaining your code standards."}"
+                </Text>
+              </Card>
+            </Grid>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <Card className="bg-zinc-900 border-zinc-800 p-5">
+                <Title className="text-zinc-100 text-sm font-semibold mb-4">Breakdown by Category</Title>
+                {totalComments === 0 ? (
+                  <div className="h-48 flex items-center justify-center border border-dashed border-zinc-800 rounded-lg">
+                    <Text className="text-zinc-600 text-xs">No data to visualize</Text>
+                  </div>
+                ) : (
+                  <DonutChart
+                    className="h-48"
+                    data={chartData}
+                    category="value"
+                    index="name"
+                    colors={chartData.map(d => categoryColors[d.name] || "gray")}
+                    showLabel={false}
+                  />
+                )}
+              </Card>
+
+              <Card className="bg-zinc-900 border-zinc-800 p-5">
+                <Title className="text-zinc-100 text-sm font-semibold mb-4">Category Impact</Title>
+                <div className="space-y-4">
+                  {[
+                    { label: 'Naming', count: totalNamingIssues, color: 'blue' },
+                    { label: 'Logic', count: totalLogicIssues, color: 'rose' },
+                    { label: 'Tests', count: totalTestIssues, color: 'emerald' },
+                    { label: 'Style', count: totalStyleIssues, color: 'violet' },
+                    { label: 'Performance', count: totalPerformanceIssues, color: 'amber' },
+                    { label: 'Security', count: totalSecurityIssues, color: 'red' },
+                  ].map((category) => (
+                    <div key={category.label}>
+                      <Flex className="mb-1">
+                        <Text className="text-zinc-400 text-[11px]">{category.label}</Text>
+                        <Text className="text-zinc-300 font-mono text-[11px]">{category.count}</Text>
+                      </Flex>
+                      <ProgressBar
+                        value={totalComments > 0 ? (category.count / totalComments) * 100 : 0}
+                        color={category.color}
+                        className="h-1.5"
+                      />
+                    </div>
+                  ))}
                 </div>
               </Card>
             </div>
