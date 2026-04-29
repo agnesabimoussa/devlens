@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { TailSpin } from "react-loader-spinner";
 import styles from './App.module.css';
+import Loader from "../components/Loader";
 
 // decide which component to show based on session exists or not
 export default function App() {
@@ -38,17 +38,7 @@ export default function App() {
 
     if (isLoading) {
         return (
-            <div className={styles.page}>
-                <div className={styles.loadingContainer}>
-                    <TailSpin
-                        height="50"
-                        width="50"
-                        color="#58a6ff"
-                        ariaLabel="loading"
-                    />
-                    <p className={styles.loadingText}>Verifying session...</p>
-                </div>
-            </div>
+            <Loader message="Checking session..." />
         );
     }
 

@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
 import {useNavigate } from "react-router-dom";
-import { TailSpin } from "react-loader-spinner";
 import styles from "./SyncPage.module.css";
 import axios from 'axios';
-import logo from "../assets/devlens_logo.png";
+import Loader from "../components/Loader";
+import Slogan from "../components/Slogan";
+import Error from "../components/Error";
 
 export default function SyncPage() {
   const [isLoading, setLoading] = useState(true);
@@ -53,40 +54,18 @@ export default function SyncPage() {
   return (
     <main className={styles.page}>
       <section className={styles.content}>
-        {/* logo and slogan for consistency with login page */}
-        {(isLoading || error) && (
-          <div className={styles.hero}>
-            <img className={styles.heroLogo} src={logo} alt="DevLens logo" />
-            <div className={styles.heroText}>
-              <p className={styles.brandName}>
-                <span className={styles.dev}>Dev</span>
-                <span className={styles.lens}>Lens</span>
-              </p>
-              <p className={styles.slogan}>DEVELOPER GROWTH</p>
-            </div>
-          </div>
-        )}
+        {/* Slogan */}
+        {(isLoading || error) && <Slogan />}
 
         {/* error message*/}
         {error && (
-          <div className={styles.errorCard}>
-            <p className={styles.errorMessage}>{error}</p>
-          </div>
+          <Error message={error} />
         )}
 
         {/* loading spinner without card wrapper */}
         {isLoading && !error && (
-          <div className={styles.loadingContainer}>
-            <TailSpin
-              height="50"
-              width="50"
-              color="#58a6ff"
-              ariaLabel="loading"
-              wrapperClass={styles.spinner}
-            />
-            <p className={styles.message}>
-              Connecting to GitHub and loading your profile...
-            </p>
+          <div className="flex flex-col items-center gap-6 mt-20">
+            <Loader message="Syncing your GitHub data..." />
           </div>
         )}
       </section>

@@ -1,8 +1,10 @@
+import { useState, useEffect } from 'react';
+import axios from 'axios';
 import styles from './CommentsPage.module.css';
 import Navbar from '../components/Navbar';
-import { useState, useEffect } from 'react';
-import { TailSpin } from "react-loader-spinner";
-import axios from 'axios';
+import Error from "../components/Error";
+import Loader from "../components/Loader";
+import CommentCard from "../components/CommentCard";
 
 // this page displays all comments received, grouped by repo
 export default function CommentsPage() {
@@ -39,26 +41,32 @@ export default function CommentsPage() {
 
     return (
         <main className={styles.page}>
+            {/* Navigation bar */}
             <Navbar avatarUrl={avatarUrl} name={name} />
             <div className={styles.content}>
+
+                {/* Title */}
                 <header className="mb-10">
                     <h1 className="text-2xl font-bold text-white tracking-tight">Comments Library</h1>
                     <p className="text-zinc-400 mt-1 text-sm">Browse all aggregated comments grouped by repository</p>
                 </header>
-        
+
+                {/* Loading spinner */}
                 {isLoading && (
-                    <div className={styles.loader}>
-                        <TailSpin height="50" width="50" color="#58a6ff" />
-                    </div>
+                    <Loader/>
                 )}
-                {error && <p className={styles.error}>{error}</p>}
+
+                {/* Error message */}
+                {error && <Error message={error} />}
+
+                {/* Comments list */}
                 {!isLoading && !error && Object.entries(commentsData).map(([repoName, comments]) => (
                     comments.length > 0 && (
                         <div key={repoName} className={styles.repoCard}>
                             <h3 className={styles.repoTitle}>{repoName}</h3>
                             <ul className={styles.commentList}>
                                 {comments.map((text, i) => (
-                                    <li key={i} className={styles.commentItem}>{text}</li>
+                                    <CommentCard key={i} text={text} />
                                 ))}
                             </ul>
                         </div>

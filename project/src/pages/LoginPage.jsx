@@ -1,7 +1,8 @@
 import styles from "./LoginPage.module.css";
-import logo from "../assets/devlens_logo.png";
 import { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import Error from '../components/Error';
+import Slogan from '../components/Slogan';
 
 export default function LoginPage() {
   const tokenRef = useRef(null);
@@ -51,22 +52,13 @@ export default function LoginPage() {
   return (
     <main className={styles.page}>
       <div className={styles.content}>
-        <div className={styles.hero}>
-          <img className={styles.heroLogo} src={logo} alt="DevLens logo" />
-          <div className={styles.heroText}>
-            <p className={styles.brandName}>
-              <span className={styles.dev}>Dev</span>
-              <span className={styles.lens}>Lens</span>
-            </p>
-            <p className={styles.slogan}>DEVELOPER GROWTH</p>
-          </div>
-        </div>
+        <Slogan/>
 
         <p className={styles.subtitle}>
           Connect your GitHub account to start tracking your code review patterns
         </p>
 
-        {error && <p className={styles.errorMessage}>{error}</p>}
+        {error && <Error message={error} />}
 
         <form onSubmit={handleSubmit} className={styles.formCard}>
           <label className={styles.label}>

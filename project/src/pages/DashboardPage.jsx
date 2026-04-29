@@ -1,32 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Card, DonutChart, ProgressBar, Text, Flex, Grid, Metric, BadgeDelta, Title } from '@tremor/react';
 import axios from 'axios';
+import { Grid, Title, Text } from '@tremor/react';
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import styles from './DashboardPage.module.css';
 import Navbar from '../components/Navbar';
+import Loader from '../components/Loader';
+import Error from "../components/Error";
+import Insights from "../components/Insights";
+import Chart from "../components/Chart";
+import ProgressChart from "../components/ProgressChart";
+import AlertCard from "../components/AlertCard";
+import { categoryColors, categoryHexColors } from '../Colors/CategoryColors';
 
-// colors for each classification type
-const categoryColors = {
-  Naming: "blue",
-  Logic: "rose",
-  Performance: "amber",
-  Security: "red",
-  Style: "violet",
-  Test: "emerald",
-  Docs: "cyan",
-  Unknown: "gray"
-};
 
-const categoryHexColors = {
-  Naming: "#3b82f6",
-  Logic: "#f43f5e",
-  Performance: "#fbbf24",
-  Security: "#ef4444",
-  Style: "#8b5cf6",
-  Test: "#10b981",
-  Docs: "#06b6d4",
-  Unknown: "#6b7280"
-};
 
 export default function DashboardPage() {
   // get session token
@@ -52,6 +38,7 @@ export default function DashboardPage() {
   const [totalDocsIssues, setTotalDocsIssues] = useState(0);
   const [totalUnknownIssues, setTotalUnknownIssues] = useState(0);
 
+  // Insights data
   const kpiData = [
     {
       title: "Total Repositories",
@@ -79,7 +66,6 @@ export default function DashboardPage() {
     },
   ];
 
-  // issue -> percentage
   // donut chart data
   const chartData = [
     { name: 'Naming', value: totalNamingIssues / totalComments * 100 || 0 },
@@ -104,7 +90,6 @@ export default function DashboardPage() {
     try {
       const response = await axios.post('/api/sync/dashboard-data', { SessionToken: SessionToken });
       const d = response.data;
-
       setAvatarUrl(d.avatarUrl);
       setName(d.name);
       localStorage.setItem("name", d.name);
@@ -114,7 +99,6 @@ export default function DashboardPage() {
       setSyncDate(d.syncedAt);
       setTopIssue(d.topClassification);
       setTip(d.tip);
-
       setTotalNamingIssues(d.totalNamingIssues);
       setTotalLogicIssues(d.totalLogicIssues);
       setTotalPerformanceIssues(d.totalPerformanceIssues);
@@ -123,7 +107,6 @@ export default function DashboardPage() {
       setTotalTestIssues(d.totalTestIssues);
       setTotalDocsIssues(d.totalDocsIssues);
       setTotalUnknownIssues(d.totalUnknownIssues);
-
       console.log(d);
     }
     catch (error) {
@@ -142,118 +125,79 @@ export default function DashboardPage() {
 
   return (
     <main className={styles.page}>
+      {/* navigation bar - links */}
       <Navbar avatarUrl={avatarUrl} name={name} />
+
       <div className={styles.content}>
+      {/* Loading */}
         {isLoading ? (
           <div className={styles.loadingCard}>
-            <p className={styles.loadingMessage}>Loading dashboard data...</p>
+            <Loader message="Loading dashboard data..." />
           </div>
+
+          // error message
         ) : error ? (
-          <div className={styles.errorCard}>
-            <p className={styles.errorMessage}>{error}</p>
-          </div>
+          <Error message={error}/>
+
+          // Dashboard
         ) : (
+          // Title
           <div className="w-full max-w-6xl mx-auto px-4 py-8">
             <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-2">
               <div>
-                <Title className="text-2xl font-bold text-white tracking-tight">Your dashboard </Title>
+                <Title className="text-2xl font-bold text-white tracking-tight"> Summary Dashboard </Title>
                 <Text className="text-zinc-500 mt-1 text-sm">
                   {totalComments} comments across {totalRepos} repos • Last synced {syncDate && syncDate !== "Never" ? formatDistanceToNow(parseISO(syncDate), { addSuffix: true }) : "Never"}
                 </Text>
               </div>
             </div>
 
+            {/* Insights */}
             <Grid numItemsSm={2} numItemsLg={4} className="gap-4 mb-6">
               {kpiData.map((item) => (
-                <Card key={item.title} className="bg-zinc-900 border-zinc-800 p-4">
-                  <Text className="text-zinc-500 font-medium uppercase tracking-wider text-[10px]">{item.title}</Text>
-                  <Flex justifyContent="start" alignItems="baseline" className="space-x-2 mt-1">
-                    <Metric className="text-xl text-white font-bold">{item.metric}</Metric>
-                    <BadgeDelta deltaType={item.deltaType} className="scale-75 origin-left">{item.delta}</BadgeDelta>
-                  </Flex>
-                </Card>
+                <Insights key={item.title}
+                          title={item.title}
+                          metric={item.metric}
+                          delta={item.delta}
+                          deltaType={item.deltaType} />
               ))}
             </Grid>
 
             <Grid numItemsLg={3} className="gap-4 mb-8">
               {topIssue && topIssue !== "NO ISSUES" && (
-                <Card className="bg-blue-500/5 border-blue-500/10 p-4">
-                  <Flex justifyContent="start" className="space-x-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                    <Text className="text-blue-400 font-bold uppercase text-[10px]">Top Issue</Text>
-                  </Flex>
-                  <Text className="mt-2 text-zinc-300 text-xs leading-relaxed">
-                    {totalComments > 0 ? (totalNamingIssues / totalComments * 100).toFixed(0) : 0}% of comments are about <span className="text-blue-400 font-semibold">{topIssue.toLowerCase()}</span>.
-                  </Text>
-                </Card>
+                <AlertCard text="top Issue"
+                            description={totalComments > 0 ? (totalNamingIssues / totalComments * 100).toFixed(0) +
+                              "% of comments are about " + topIssue.toLowerCase() : "No issues detected in your codebase. Great job!"}/>
               )}
 
-              <Card className="bg-emerald-500/5 border-emerald-500/10 p-4">
-                <Flex justifyContent="start" className="space-x-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <Text className="text-emerald-400 font-bold uppercase text-[10px]">Achievement</Text>
-                </Flex>
-                <Text className="mt-2 text-zinc-300 text-xs leading-relaxed">
-                  {totalComments === 0 ? "Zero open comments! High quality maintained." : "Actively monitoring " + totalRepos + " repositories."}
-                </Text>
-              </Card>
+              <AlertCard text="Achievement"
+                        description={totalComments === 0 ?
+                          "Zero open comments! High quality maintained."
+                          :
+                          "Actively monitoring " + totalRepos + " repositories."} />
 
-              <Card className="bg-orange-500/5 border-orange-500/10 p-4">
-                <Flex justifyContent="start" className="space-x-2">
-                  <div className="w-1.5 h-1.5 rounded-full bg-orange-500" />
-                  <Text className="text-orange-400 font-bold uppercase text-[10px]">Focus this month</Text>
-                </Flex>
-                <Text className="mt-2 text-zinc-300 text-xs leading-relaxed italic line-clamp-2">
-                  "{tip || "Keep maintaining your code standards."}"
-                </Text>
-              </Card>
+              <AlertCard text="Tip of the Month"
+                        description={tip || "Keep maintaining your code standards."} />
             </Grid>
-
+              {/* Donut chart */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <Card className="bg-zinc-900 border-zinc-800 p-5">
-                <Title className="text-zinc-100 text-sm font-semibold mb-4">Breakdown by Category</Title>
-                {totalComments === 0 ? (
-                  <div className="h-48 flex items-center justify-center border border-dashed border-zinc-800 rounded-lg">
-                    <Text className="text-zinc-600 text-xs">No data to visualize</Text>
-                  </div>
-                ) : (
-                  <DonutChart
-                    className="h-48"
-                    data={chartData}
-                    category="value"
-                    index="name"
-                    colors={chartData.map(d => categoryColors[d.name] || "gray")}
-                    showLabel={false}
-                  />
-                )}
-              </Card>
+              <Chart title="Breakdown by Category"
+                      totalComments={totalComments}
+                      chartData={chartData}
+                      categoryColors={categoryHexColors} />
 
-              <Card className="bg-zinc-900 border-zinc-800 p-5">
-                <Title className="text-zinc-100 text-sm font-semibold mb-4">Category Impact</Title>
-                <div className="space-y-4">
-                  {[
-                    { label: 'Naming', count: totalNamingIssues},
-                    { label: 'Logic', count: totalLogicIssues},
-                    { label: 'Tests', count: totalTestIssues},
-                    { label: 'Style', count: totalStyleIssues},
-                    { label: 'Performance', count: totalPerformanceIssues},
-                    { label: 'Security', count: totalSecurityIssues},
-                    {label: 'Unknown', count: totalUnknownIssues}
-                  ].map((category) => (
-                    <div key={category.label}>
-                      <Flex className="mb-1">
-                        <Text className="text-zinc-400 text-[11px]">{category.label}</Text>
-                        <Text className="text-zinc-300 font-mono text-[11px]">{category.count}</Text>
-                      </Flex>
-                      <ProgressBar
-                        value={totalComments > 0 ? (category.count / totalComments) * 100 : 0}
-                        color={category.color}
-                        className="h-1.5"
-                      />
-                    </div>
-                  ))}
-                </div>
-              </Card>
+              {/* ProgressChart */}
+              <ProgressChart title="Category Impact"
+                            totalComments={totalComments}
+                            totalNamingIssues={totalNamingIssues}
+                            totalLogicIssues={totalLogicIssues}
+                            totalPerformanceIssues={totalPerformanceIssues}
+                            totalSecurityIssues={totalSecurityIssues}
+                            totalStyleIssues={totalStyleIssues}
+                            totalTestIssues={totalTestIssues}
+                            totalDocsIssues={totalDocsIssues}
+                            totalUnknownIssues={totalUnknownIssues}
+                            categoryColors={categoryHexColors} />
             </div>
           </div>
         )}
