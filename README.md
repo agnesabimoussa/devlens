@@ -1,3 +1,3 @@
 # DevLens
 
-![DevLens slogan](assets/devlens_slogan.svg)
+![DevLens slogan](project/src/assets/devlens_slogan.svg)
