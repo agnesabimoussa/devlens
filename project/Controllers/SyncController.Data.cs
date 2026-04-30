@@ -186,5 +186,82 @@ namespace project.Controllers
             });
         }
 
+        [HttpPost("get-repositories")]
+        public async Task<IActionResult> GetRepositories([FromBody] UserSessionToken data) {
+            if (data == null || string.IsNullOrEmpty(data.SessionToken))
+                return BadRequest("No session token received");
+
+            var session = await _context.Sessions.AsNoTracking()
+                .Include(s => s.User)
+                .FirstOrDefaultAsync(s => s.SessionToken == data.SessionToken);
+
+            if (session == null || session.User == null)
+                return Unauthorized("Invalid session token");
+
+            var userId = session.User.Id;
+
+            var repositories = await _context.Repositories
+                .AsNoTracking()
+                .Where(r => r.UserId == userId)
+                .Select(r => new {
+                    Id = r.Id,
+                    Name = r.Name,
+                    Type = r.Type, // maps to r.Type in DB (public/private)
+                    Status = r.Status // maps to r.Status in DB (active/disabled/archived)
+                })
+                .ToListAsync();
+
+            return Ok(repositories);
+        }
+
+        [HttpPost("update-repositories")]
+        public async Task<IActionResult> UpdateRepositories([FromBody] UpdateRepositoriesRequest request) {
+            if (request == null || string.IsNullOrEmpty(request.SessionToken))
+                return BadRequest("No session token received");
+
+            var session = await _context.Sessions
+                .Include(s => s.User)
+                .FirstOrDefaultAsync(s => s.SessionToken == request.SessionToken);
+
+            if (session == null || session.User == null)
+                return Unauthorized("Invalid session token");
+
+            var userId = session.User.Id;
+
+            var old_repos = await _context.Repositories.Where(r => r.UserId == userId).ToListAsync();
+            // delete repos that are not in the update list
+            var updateRepoIds = request.Repositories.Select(r => r.Id).ToHashSet();
+            var reposToDelete = old_repos.Where(r => !updateRepoIds.Contains(r.Id)).ToList();
+            _context.Repositories.RemoveRange(reposToDelete);
+
+            foreach (var repoUpdate in request.Repositories)
+            {
+                var repo = await _context.Repositories.FirstOrDefaultAsync(r => r.Id == repoUpdate.Id && r.UserId == userId);
+                if (repo != null)
+                {
+                    repo.Type = repoUpdate.Type;
+                    repo.Status = repoUpdate.Status;
+                    repo.LastSyncedAt = DateTime.UtcNow;
+                }
+            }
+
+            await _context.SaveChangesAsync();
+            return Ok(new { Message = "Repositories updated successfully" });
+        }
+
+        [HttpPost("get-scopes")]
+        public async Task<IActionResult> GetScopes([FromBody] UserSessionToken data) {
+            if (data == null || string.IsNullOrEmpty(data.SessionToken))
+                return BadRequest("No session token received");
+
+            var session = await _context.Sessions.AsNoTracking()
+                .Include(s => s.User)
+                .FirstOrDefaultAsync(s => s.SessionToken == data.SessionToken);
+
+            if (session == null || session.User == null)
+                return Unauthorized("Invalid session token");
+                // return array with each element without , instead
+            return Ok(session.Scopes.Split(',').Select(s => s.Trim()).ToArray());
+        }
     }
 }

@@ -130,26 +130,28 @@ export default function AccountPage() {
 
     return (
         <main className={styles.page}>
+            {/* Links */}
             <Navbar />
 
             <div className={styles.header}>
-              <div className="w-full max-w-6xl mx-auto">
-                  <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-2">
+            <div className="w-full max-w-6xl mx-auto">
+                <div className="flex flex-col md:flex-row md:items-end justify-between mb-6 gap-2">
+                    {/* Title */}
                     <div>
-                      <Title className="text-2xl font-bold text-white tracking-tight"> Settings </Title>
-                      <Text className="text-zinc-500 mt-1 text-sm">
+                        <Title className="text-2xl font-bold text-white tracking-tight"> Settings </Title>
+                        <Text className="text-zinc-500 mt-1 text-sm">
                         Manage your account, token, preferences and repositories
-                      </Text>
+                        </Text>
                     </div>
-                  </div>
-              </div>
+                </div>
+            </div>
             </div>
 
             <div className={styles.container}>
-                <aside className={styles.sidebar}>
-                    <SettingsNavbar/>
-                </aside>
+                {/* side links */}
+                <SettingsNavbar />
 
+                {/* main content */}
                 <section className={styles.mainContent}>
                     <div className={styles.contentHeader}>
                         <h3>GitHub account</h3>

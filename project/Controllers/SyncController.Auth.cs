@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.SemanticKernel.ChatCompletion;
+using System.Collections.Generic;
 using System.Net.Http;
 using System.Threading.Tasks;
 using System.Linq;
@@ -13,6 +14,19 @@ namespace project.Controllers
     public class UserSessionToken
     {
         public string SessionToken { get; set; }
+    }
+
+    public class UpdateRepositoriesRequest
+    {
+        public string SessionToken { get; set; }
+        public List<RepositoryUpdateDto> Repositories { get; set; }
+    }
+
+    public class RepositoryUpdateDto
+    {
+        public int Id { get; set; }
+        public string Type { get; set; }
+        public string Status { get; set; }
     }
 
     public class LoginRequest
@@ -114,7 +128,7 @@ namespace project.Controllers
                 await _context.SaveChangesAsync();
                 return Ok(new { message = "Logout successful" });
             }
-            catch (Exception ex)
+            catch (Exception)
             {
                 return StatusCode(500, new { error = "Internal Server Error"});
             }

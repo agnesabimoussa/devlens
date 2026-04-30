@@ -38,7 +38,7 @@ export default function App() {
 
     if (isLoading) {
         return (
-            <Loader message="Checking session..." />
+            <main className={styles.page}></main>
         );
     }
 
