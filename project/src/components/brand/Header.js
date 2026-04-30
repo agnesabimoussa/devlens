@@ -1,5 +1,5 @@
 import styles from "./Header.module.css";
-import logo from "../assets/devlens_logo.png";
+import logo from "../../assets/devlens_logo.png";
 import React from "react";
 
 export default function Header() {

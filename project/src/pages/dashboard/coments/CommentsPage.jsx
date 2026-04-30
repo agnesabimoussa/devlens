@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import axios from 'axios';
 import styles from './CommentsPage.module.css';
-import Navbar from '../components/Navbar';
-import Error from "../components/Error";
-import Loader from "../components/Loader";
-import CommentCard from "../components/CommentCard";
+import Navbar from '../../../components/navigation/Navbar';
+import Error from "../../../components/error/Error";
+import Loader from "../../../components/loader/Loader";
+import CommentCard from "../../../components/charts/CommentCard";
 
 // this page displays all comments received, grouped by repo
 export default function CommentsPage() {

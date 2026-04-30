@@ -1,8 +1,8 @@
 import styles from "./LoginPage.module.css";
 import { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import Error from '../components/Error';
-import Slogan from '../components/Slogan';
+import Error from '../../../components/error/Error';
+import Slogan from '../../../components/brand/Slogan';
 
 export default function LoginPage() {
   const tokenRef = useRef(null);

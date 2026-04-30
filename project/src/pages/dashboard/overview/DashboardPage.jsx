@@ -3,14 +3,14 @@ import axios from 'axios';
 import { Grid, Title, Text } from '@tremor/react';
 import { formatDistanceToNow, parseISO } from 'date-fns';
 import styles from './DashboardPage.module.css';
-import Navbar from '../components/Navbar';
-import Loader from '../components/Loader';
-import Error from "../components/Error";
-import Insights from "../components/Insights";
-import Chart from "../components/Chart";
-import ProgressChart from "../components/ProgressChart";
-import AlertCard from "../components/AlertCard";
-import { categoryColors, categoryHexColors } from '../Colors/CategoryColors';
+import Navbar from '../../../components/navigation/Navbar';
+import Loader from '../../../components/loader/Loader';
+import Error from "../../../components/error/Error";
+import Insights from "../../../components/charts/Insights";
+import Chart from "../../../components/charts/Chart";
+import ProgressChart from "../../../components/charts/ProgressChart";
+import AlertCard from "../../../components/charts/AlertCard";
+import { categoryColors, categoryHexColors } from '../../../colors/CategoryColors';
 
 
 

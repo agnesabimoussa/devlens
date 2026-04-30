@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
 import styles from './Navbar.module.css';
-import logo from '../assets/devlens_logo.png';
+import logo from '../../assets/devlens_logo.png';
 import links from './Navigation';
 
 
-export default function Navbar(props) {
+export default function Navbar() {
     const [imgError, setImgError] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
 

@@ -21,7 +21,7 @@ export default function ProgressChart(props) {
                     </Flex>
                     <ProgressBar
                         value={props.totalComments > 0 ? (category.count / props.totalComments) * 100 : 0}
-                        color={props.categoryColors[category.label] || "gray"}
+                        color="gray"
                         className="h-1.5"
                     />
                 </div>

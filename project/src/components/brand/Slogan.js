@@ -1,5 +1,5 @@
 import styles from './Slogan.module.css';
-import logo from "../assets/devlens_logo.png";
+import logo from "../../assets/devlens_logo.png";
 
 export default function Slogan() {
     return (

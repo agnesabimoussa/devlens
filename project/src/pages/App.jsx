@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from './App.module.css';
-import Loader from "../components/Loader";
+import Loader from "../components/loader/Loader";
 
 // decide which component to show based on session exists or not
 export default function App() {

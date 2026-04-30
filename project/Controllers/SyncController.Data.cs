@@ -158,5 +158,33 @@ namespace project.Controllers
 
             return Ok(repo_comments);
         }
+
+        [HttpPost("account-settings")]
+        public async Task<IActionResult> GetAccountSettings([FromBody] UserSessionToken data) {
+            if (data == null || string.IsNullOrEmpty(data.SessionToken))
+                return BadRequest("No session token received");
+
+            var session = await _context.Sessions.AsNoTracking()
+                .Include(s => s.User)
+                .FirstOrDefaultAsync(s => s.SessionToken == data.SessionToken);
+
+            if (session == null || session.User == null)
+                return Unauthorized("Invalid session token");
+
+            var user = session.User;
+
+            // Fetch account settings from the database
+            var userinfo = await _context.UserInfos.AsNoTracking()
+                .FirstOrDefaultAsync(ui => ui.UserId == user.Id);
+
+            return Ok(new {
+                Login = user.GitHubLogin,
+                DisplayName = user.Name,
+                PublicRepos = userinfo?.PublicRepos ?? 0,
+                PrivateRepos = userinfo?.PrivateRepos ?? 0,
+                LastSynced = userinfo?.LastUpdated.ToString("o") ?? "Never"
+            });
+        }
+
     }
 }

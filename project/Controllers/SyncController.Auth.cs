@@ -20,6 +20,11 @@ namespace project.Controllers
         public string GithubToken { get; set; }
     }
 
+    public class LogoutRequest
+    {
+        public string SessionToken { get; set; }
+    }
+
     [Route("api/[controller]")]
     public partial class SyncController : Controller
     {
@@ -62,6 +67,56 @@ namespace project.Controllers
             catch (Exception ex)
             {
                 return StatusCode(500, new { error = "Internal Server Error", details = ex.Message, stack = ex.StackTrace });
+            }
+        }
+
+        [HttpPost("logout")]
+        public async Task<IActionResult> Logout([FromBody] LogoutRequest request)
+        {
+            if (request == null || string.IsNullOrEmpty(request.SessionToken))
+                return BadRequest("No session token received");
+
+            try
+            {
+                var session = await _context.Sessions.FirstOrDefaultAsync(s => s.SessionToken == request.SessionToken);
+                if (session == null)
+                {
+                    return NotFound("Session not found");
+                }
+                var user = await _context.Users.FindAsync(session.UserId);
+                _context.Sessions.Remove(session);
+                await _context.SaveChangesAsync();
+                _httpContextAccessor.HttpContext.Session.Remove("SessionToken");
+                if (user == null)
+                {
+                    return NotFound("User not found for the session");
+                }
+                // remove user and all related info to them
+                // users table
+                _context.Users.Remove(user);
+                // userinfo table
+                var userInfo = await _context.UserInfos.FirstOrDefaultAsync(ui => ui.UserId
+                    == user.Id);
+                if (userInfo != null)                {
+                    _context.UserInfos.Remove(userInfo);
+                }
+                // repositories table
+                var repositories = await _context.Repositories.Where(r => r.UserId == user.Id).ToListAsync();
+                _context.Repositories.RemoveRange(repositories);
+                // reviewcomments table
+                var repoIds = repositories.Select(r => r.Id).ToList();
+                var reviewComments = await _context.ReviewComments.Where(rc => repoIds.Contains(rc.RepositoryId)).ToListAsync();
+                _context.ReviewComments.RemoveRange(reviewComments);
+                // classifications table
+                var commentIds = reviewComments.Select(rc => rc.Id).ToList();
+                var classifications = await _context.Classifications.Where(c => commentIds.Contains(c.CommentId)).ToListAsync();
+                _context.Classifications.RemoveRange(classifications);
+                await _context.SaveChangesAsync();
+                return Ok(new { message = "Logout successful" });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = "Internal Server Error"});
             }
         }
     }

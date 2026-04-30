@@ -1,9 +1,9 @@
 import App from "../pages/App";
-import DashboardPage from "../pages/DashboardPage";
-import LoginPage from "../pages/LoginPage";
-import SyncPage from '../pages/SyncPage';
-import CommentsPage from '../pages/CommentsPage';
-import SettingsPage from '../pages/SettingsPage';
+import DashboardPage from "../pages/dashboard/overview/DashboardPage";
+import LoginPage from "../pages/authentication/login/LoginPage";
+import SyncPage from '../pages/authentication/sync/SyncPage';
+import CommentsPage from '../pages/dashboard/coments/CommentsPage';
+import AccountPage from '../pages/dashboard/settings/account/AccountPage';
 
 
 const routes = [
@@ -15,7 +15,15 @@ const routes = [
     children: [
       { path: "overview", element: <DashboardPage /> },
       { path: "comments", element: <CommentsPage /> },
-      { path: "settings", element: <SettingsPage /> }
+      { path: "settings",
+        children: [
+          // default path of settings
+          { path: "account", element: <AccountPage /> },
+          { path: "repositories", element: <AccountPage /> },
+          { path: "scopes", element: <AccountPage /> },
+          { path: "preferences", element: <AccountPage /> }
+        ]
+      }
     ]
   },
 ];

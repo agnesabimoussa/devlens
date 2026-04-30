@@ -2,9 +2,9 @@ import { useState, useEffect } from "react";
 import {useNavigate } from "react-router-dom";
 import styles from "./SyncPage.module.css";
 import axios from 'axios';
-import Loader from "../components/Loader";
-import Slogan from "../components/Slogan";
-import Error from "../components/Error";
+import Loader from "../../../components/loader/Loader";
+import Slogan from "../../../components/brand/Slogan";
+import Error from "../../../components/error/Error";
 
 export default function SyncPage() {
   const [isLoading, setLoading] = useState(true);
