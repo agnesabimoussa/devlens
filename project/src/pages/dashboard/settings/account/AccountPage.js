@@ -34,27 +34,29 @@ export default function AccountPage() {
         return;
         }
         try {
-            const response = await fetch('/api/sync/login', {
+            const response = await fetch('/api/sync/update-token', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
+                    SessionToken: localStorage.getItem("session_token"),
                     GithubToken: token
                 })
             });
             if (!response.ok) {
-                setError('Failed to validate token. Please check your token and try again.');
+                const errorData = await response.text();
+                setError(errorData || 'Failed to update token. Please check your token and try again.');
                 return;
             }
-            const data = await response.json();
-            localStorage.setItem("session_token", data.session_token);
+            // Success - reload settings to show "Last synced" update etc.
+            tokenInputRef.current.value = "";
+            loadUserSettings();
         }
         catch {
             setError('Network error. Please check your connection and try again');
             return;
         }
-        navigate('/dashboard/overview');
     }
 
     // disconnect account, clear token, clear data, redirect to login
@@ -161,7 +163,7 @@ export default function AccountPage() {
                         <Loader message="Loading account details..." />
                     ) : error || !login ? (
                         <div className="py-10">
-                            <Error message="Connection failed: Could not retrieve account data." />
+                            <Error message={error || "Connection failed: Could not retrieve account data."} />
                         </div>
                     ) : (
                         <div className={styles.infoGrid}>

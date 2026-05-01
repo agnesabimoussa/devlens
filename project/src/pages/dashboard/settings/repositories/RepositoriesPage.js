@@ -54,10 +54,11 @@ export default function RepositoriesPage() {
             }
             
             setRepositories(data.map(repo => ({
-                id: repo.Id || repo.id || repo.Name || repo.name,
+                id: repo.Id || repo.id,
                 name: repo.Name || repo.name || "Unnamed Repository",
                 type: (repo.Type || repo.type || "unknown").toLowerCase(),
-                status: (repo.Status || repo.status || "unknown").toLowerCase()
+                status: (repo.Status || repo.status || "unknown").toLowerCase(),
+                selected: repo.Selected ?? repo.selected ?? true
             })));
         }
         catch (err) {
@@ -90,9 +91,12 @@ export default function RepositoriesPage() {
             setError("No session token found. Please log in again.");
             return;
         }
+
+        setIsLoading(true);
         try {
-            const selectedData = repositories
-                .filter(r => selectedRepos.has(r.id))
+            // Send excluded repos (the ones that are NOT in selectedRepos set)
+            const excludedData = repositories
+                .filter(r => !selectedRepos.has(r.id))
                 .map(r => ({
                     Id: r.id,
                     Type: r.type,
@@ -106,19 +110,37 @@ export default function RepositoriesPage() {
                 },
                 body: JSON.stringify({
                     SessionToken: session_token,
-                    Repositories: selectedData
+                    Repositories: excludedData
                 })
             });
-            const data = await response.json();
+            
             if (!response.ok) {
+                const data = await response.json();
                 setError(data.message || data.Message || "Failed to sync repositories. Please try again later.");
+                setIsLoading(false);
                 return;
             }
-            alert("Sync completed successfully!");
-            navigate('/dashboard/overview');
+
+            const updatedRepos = await response.json();
+            
+            // Update local state with latest from server
+            setRepositories(updatedRepos.map(repo => ({
+                id: repo.Id || repo.id,
+                name: repo.Name || repo.name,
+                type: (repo.Type || repo.type).toLowerCase(),
+                status: (repo.Status || repo.status).toLowerCase(),
+                selected: repo.Selected ?? repo.selected
+            })));
+
+            // Reset selection set to the new "selected" ones
+            const newSelected = new Set(updatedRepos.filter(r => r.Selected || r.selected).map(r => r.Id || r.id));
+            setSelectedRepos(newSelected);
         }
         catch (err) {
             setError("Failed to sync repositories. Please try again later.");
+        }
+        finally {
+            setIsLoading(false);
         }
     };
 
@@ -128,6 +150,14 @@ export default function RepositoriesPage() {
         const matchesStatus = statusFilter === 'all' || repo.status === statusFilter;
         return matchesSearch && matchesType && matchesStatus;
     });
+
+    // Initialize selection set when repositories are loaded
+    useEffect(() => {
+        if (repositories.length > 0 && selectedRepos.size === 0) {
+            const initialSelected = new Set(repositories.filter(r => r.selected).map(r => r.id));
+            setSelectedRepos(initialSelected);
+        }
+    }, [repositories]);
 
     return (
         <main className={styles.page}>
@@ -205,6 +235,13 @@ export default function RepositoriesPage() {
                                             </div>
                                         </div>
                                         <div className="flex items-center gap-2">
+                                            <Badge 
+                                                color={repo.selected ? 'emerald' : 'rose'} 
+                                                size="xs" 
+                                                className="rounded-full"
+                                            >
+                                                {repo.selected ? 'Tracked' : 'Not Tracked'}
+                                            </Badge>
                                             <Badge color={repo.type === 'public' ? 'blue' : 'gray'} size="xs" className="rounded-full">
                                                 {repo.type}
                                             </Badge>

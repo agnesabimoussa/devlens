@@ -39,7 +39,14 @@ namespace project.Controllers
         public string SessionToken { get; set; }
     }
 
-    [Route("api/[controller]")]
+    public class UpdateTokenRequest
+    {
+        public string? SessionToken { get; set; }
+        public string? GithubToken { get; set; }
+    }
+
+    [Route("api/sync")]
+    [ApiController]
     public partial class SyncController : Controller
     {
         private readonly IConfiguration _configuration;

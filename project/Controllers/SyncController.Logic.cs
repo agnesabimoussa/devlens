@@ -20,6 +20,25 @@ namespace project.Controllers
         {
             "NAMING", "LOGIC", "PERFORMANCE", "SECURITY", "STYLE", "TEST", "DOCS", "UNKNOWN"
         };
+
+        private void ConfigureGitHubHeaders(string githubToken)
+        {
+            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", githubToken);
+
+            _httpClient.DefaultRequestHeaders.Accept.Clear();
+            _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+
+            if (_httpClient.DefaultRequestHeaders.Contains("X-GitHub-Api-Version"))
+            {
+                _httpClient.DefaultRequestHeaders.Remove("X-GitHub-Api-Version");
+            }
+            _httpClient.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+
+            if (!_httpClient.DefaultRequestHeaders.Contains("User-Agent"))
+            {
+                _httpClient.DefaultRequestHeaders.Add("User-Agent", "DevLens");
+            }
+        }
         
         [HttpPost("login")]
         public async Task<IActionResult> Login([FromBody] LoginRequest payload)
@@ -44,14 +63,7 @@ namespace project.Controllers
             // Accept: application/vnd.github+json
             // X-GitHub-Api-Version: 2022-11-28
             // User-Agent: DevLens
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", githubToken);
-            _httpClient.DefaultRequestHeaders.Accept.Clear();
-            _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
-            _httpClient.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
-            if (!_httpClient.DefaultRequestHeaders.Contains("User-Agent"))
-            {
-                _httpClient.DefaultRequestHeaders.Add("User-Agent", "DevLens");
-            }
+            ConfigureGitHubHeaders(githubToken);
 
             // call endpoint: https://api.github.com/user -> validate token
             HttpResponseMessage response = await _httpClient.GetAsync("https://api.github.com/user");
@@ -113,6 +125,45 @@ namespace project.Controllers
             });
         }
 
+        [HttpPost("update-token")]
+        public async Task<IActionResult> UpdateToken([FromBody] UpdateTokenRequest request)
+        {
+            if (request == null)
+                return BadRequest("Payload is null");
+                
+            if (string.IsNullOrEmpty(request.SessionToken))
+                return BadRequest("SessionToken is missing in payload");
+                
+            if (string.IsNullOrEmpty(request.GithubToken))
+                return BadRequest("GithubToken is missing in payload");
+
+            var session = await _context.Sessions.FirstOrDefaultAsync(s => s.SessionToken == request.SessionToken);
+            if (session == null)
+                return Unauthorized("Invalid session");
+
+            // Validate new token with GitHub
+            ConfigureGitHubHeaders(request.GithubToken);
+
+            HttpResponseMessage response = await _httpClient.GetAsync("https://api.github.com/user");
+            if (!response.IsSuccessStatusCode)
+                return StatusCode((int)response.StatusCode, "Failed to validate new GitHub token");
+
+            string scopes = response.Headers.Contains("X-OAuth-Scopes") 
+                ? response.Headers.GetValues("X-OAuth-Scopes").FirstOrDefault() 
+                : "";
+
+            if (string.IsNullOrEmpty(scopes) || !scopes.Contains("read:user"))
+                return BadRequest("Token must have read:user scope");
+
+            // Update session with new token and scopes
+            session.GithubToken = request.GithubToken;
+            session.Scopes = scopes;
+            await _context.SaveChangesAsync();
+
+            // Trigger fresh sync and return the real result (so the frontend sees failures)
+            return await GetResults(session.UserId, session.SessionToken);
+        }
+
         // get info based on the session token
         [HttpPost("get-user")]
         public async Task<IActionResult> GetUser([FromBody] UserSessionToken data)
@@ -163,6 +214,12 @@ namespace project.Controllers
                 var repoIds = oldRepos.Select(r => r.Id).ToList();
                 // Delete comments associated with these repos
                 var oldComments = await _context.ReviewComments.Where(c => repoIds.Contains(c.RepositoryId)).ToListAsync();
+                if (oldComments.Any())
+                {
+                    var oldCommentIds = oldComments.Select(c => c.Id).ToList();
+                    var oldClassifications = await _context.Classifications.Where(cl => oldCommentIds.Contains(cl.CommentId)).ToListAsync();
+                    _context.Classifications.RemoveRange(oldClassifications);
+                }
                 _context.ReviewComments.RemoveRange(oldComments);
                 // Delete the repos themselves
                 _context.Repositories.RemoveRange(oldRepos);
@@ -181,14 +238,7 @@ namespace project.Controllers
             }
 
             // Headers configuration
-            _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
-            _httpClient.DefaultRequestHeaders.Accept.Clear();
-            _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
-            _httpClient.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
-            if (!_httpClient.DefaultRequestHeaders.Contains("User-Agent"))
-            {
-                _httpClient.DefaultRequestHeaders.Add("User-Agent", "DevLens");
-            }
+            ConfigureGitHubHeaders(token);
 
             // api call: GET https://api.github.com/user/repos
             HttpResponseMessage response = await _httpClient.GetAsync("https://api.github.com/user/repos?visibility=all&affiliation=owner,collaborator,organization_member&per_page=100");
@@ -231,7 +281,7 @@ namespace project.Controllers
                 await _context.SaveChangesAsync();
 
                 // Fetch comments
-                HttpResponseMessage commentsResponse = await _httpClient.GetAsync($"https://api.github.com/repos/{repoName}/pulls/comments?per_page=100");
+                HttpResponseMessage commentsResponse = await _httpClient.GetAsync($"https://api.github.com/repos/{repoFullName}/pulls/comments?per_page=100");
                 if (!commentsResponse.IsSuccessStatusCode) continue;
 
                 string commentsContent = await commentsResponse.Content.ReadAsStringAsync();
@@ -240,11 +290,13 @@ namespace project.Controllers
                 var comments = JsonConvert.DeserializeObject<List<dynamic>>(commentsContent);
                 foreach (var comment in comments)
                 {
+                    string commentBody = comment?.body?.ToString() ?? string.Empty;
+
                     // log comment
                     var reviewComment = new ReviewComment{
                         RepositoryId = repository.Id,
                         GithubCommentId = comment.id,
-                        CommentBody = comment.body,
+                        CommentBody = commentBody,
                         GivenBy = comment.user.login,
                         PullRequestUrl = comment.pull_request_url,
                         FilePath = comment.path,
@@ -253,9 +305,10 @@ namespace project.Controllers
                     _context.ReviewComments.Add(reviewComment);
                     await _context.SaveChangesAsync();
                     // log classification of comment
-                    var classification = new Classification {
+                    var classification = new Classification
+                    {
                         CommentId = reviewComment.Id,
-                        Category = await ClassifyComment(comment.body)
+                        Category = await ClassifyComment(commentBody)
                     };
                     _context.Classifications.Add(classification);
                     await _context.SaveChangesAsync();

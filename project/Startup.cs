@@ -40,11 +40,17 @@ namespace project
                 );
             
             services.AddDbContext<AppDbContext>(options =>
-            // ... (rest of the code)
-            options.UseMySql(
-            Configuration.GetConnectionString("DefaultConnection"),
-            ServerVersion.AutoDetect(Configuration.GetConnectionString("DefaultConnection"))
-                    ));
+            {
+                var connectionString = Configuration.GetConnectionString("DefaultConnection");
+
+                // Avoid ServerVersion.AutoDetect() here because it opens a DB connection at startup and can
+                // prevent Kestrel from starting (which surfaces as CRA proxy ECONNREFUSED).
+                //
+                // Keep this in sync with your MySQL/MariaDB version if you rely on version-specific behavior.
+                var serverVersion = new MySqlServerVersion(new Version(8, 0, 0));
+
+                options.UseMySql(connectionString, serverVersion);
+            });
             services.AddControllersWithViews();
             services.AddDistributedMemoryCache(); // REQUIRED for Sessions
             services.AddSession(options =>

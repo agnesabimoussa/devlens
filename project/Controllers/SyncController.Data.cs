@@ -43,17 +43,17 @@ namespace project.Controllers
 
             // fetch status = active repos
             var total_repos = await _context.Repositories.AsNoTracking()
-                .CountAsync(r => r.UserId == user.Id && r.Status == "active");
+                .CountAsync(r => r.UserId == user.Id && r.Status == "active" && r.Selected);
             
             var total_comments = await _context.ReviewComments.AsNoTracking()
-                .CountAsync(rc => rc.Repository.UserId == user.Id);
+                .CountAsync(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected);
 
             var repositorySyncDates = await _context.Repositories.AsNoTracking()
-                .Where(r => r.UserId == user.Id)
+                .Where(r => r.UserId == user.Id && r.Selected)
                 .Select(r => r.LastSyncedAt)
                 .ToListAsync();
 
-            var lastSyncedAt = repositorySyncDates.Any() 
+            var lastSyncedAt = repositorySyncDates.Any()
                 ? repositorySyncDates.Max() 
                 : DateTime.MinValue;
 
@@ -61,35 +61,35 @@ namespace project.Controllers
 
              // top classification received accross all repos
             var topClassification = await _context.ReviewComments.AsNoTracking()
-                .Where(rc => rc.Repository.UserId == user.Id)
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected)
                 .GroupBy(rc => rc.Classification.Category)
                 .OrderByDescending(g => g.Count())
                 .Select(g => g.Key)
                 .FirstOrDefaultAsync();
 
             var totalNamingIssues = await _context.ReviewComments.AsNoTracking()
-                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "NAMING")
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected && rc.Classification.Category == "NAMING")
                 .CountAsync();
             var totalLogicIssues = await _context.ReviewComments.AsNoTracking()
-                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "LOGIC")
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected && rc.Classification.Category == "LOGIC")
                 .CountAsync();
             var totalPerformanceIssues = await _context.ReviewComments.AsNoTracking()
-                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "PERFORMANCE")
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected && rc.Classification.Category == "PERFORMANCE")
                 .CountAsync();
             var totalSecurityIssues = await _context.ReviewComments.AsNoTracking()
-                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "SECURITY")
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected && rc.Classification.Category == "SECURITY")
                 .CountAsync();
             var totalStyleIssues = await _context.ReviewComments.AsNoTracking()
-                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "STYLE")
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected && rc.Classification.Category == "STYLE")
                 .CountAsync();
             var totalTestIssues = await _context.ReviewComments.AsNoTracking()
-                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "TEST")
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected && rc.Classification.Category == "TEST")
                 .CountAsync();
             var totalDocsIssues = await _context.ReviewComments.AsNoTracking()
-                .Where(rc => rc.Repository.UserId == user.Id && rc.Classification.Category == "DOCS")
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected && rc.Classification.Category == "DOCS")
                 .CountAsync();
             var totalUnknownIssues = await _context.ReviewComments.AsNoTracking()
-                .Where(rc => rc.Repository.UserId == user.Id && (rc.Classification.Category == null || rc.Classification.Category == "UNKNOWN"))
+                .Where(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected && (rc.Classification.Category == null || rc.Classification.Category == "UNKNOWN"))
                 .CountAsync();
 
             if (topClassification == "NAMING")
@@ -149,7 +149,17 @@ namespace project.Controllers
                 .Where(r => r.UserId == userId)
                 .Select(r => new {
                     r.Name,
-                    Comments = r.ReviewComments.Select(rc => rc.CommentBody).ToList()
+                    Comments = r.ReviewComments
+                        .OrderByDescending(rc => rc.CreatedAt)
+                        .Select(rc => new {
+                            Body = rc.CommentBody,
+                            GivenBy = rc.GivenBy,
+                            PullRequestUrl = rc.PullRequestUrl,
+                            FilePath = rc.FilePath,
+                            CreatedAt = rc.CreatedAt,
+                            GithubCommentId = rc.GithubCommentId
+                        })
+                        .ToList()
                 })
                 .Where(r => r.Comments.Any()) // Only include repositories that have comments
                 .ToListAsync();
@@ -206,8 +216,9 @@ namespace project.Controllers
                 .Select(r => new {
                     Id = r.Id,
                     Name = r.Name,
-                    Type = r.Type, // maps to r.Type in DB (public/private)
-                    Status = r.Status // maps to r.Status in DB (active/disabled/archived)
+                    Type = r.Type,
+                    Status = r.Status,
+                    Selected = r.Selected
                 })
                 .ToListAsync();
 
@@ -228,25 +239,30 @@ namespace project.Controllers
 
             var userId = session.User.Id;
 
-            var old_repos = await _context.Repositories.Where(r => r.UserId == userId).ToListAsync();
-            // delete repos that are not in the update list
-            var updateRepoIds = request.Repositories.Select(r => r.Id).ToHashSet();
-            var reposToDelete = old_repos.Where(r => !updateRepoIds.Contains(r.Id)).ToList();
-            _context.Repositories.RemoveRange(reposToDelete);
+            // Get all user repos
+            var allRepos = await _context.Repositories.Where(r => r.UserId == userId).ToListAsync();
+            
+            // Extract IDs of repos to be excluded (deselected)
+            var excludedIds = request.Repositories.Select(r => r.Id).ToList();
 
-            foreach (var repoUpdate in request.Repositories)
+            foreach (var repo in allRepos)
             {
-                var repo = await _context.Repositories.FirstOrDefaultAsync(r => r.Id == repoUpdate.Id && r.UserId == userId);
-                if (repo != null)
-                {
-                    repo.Type = repoUpdate.Type;
-                    repo.Status = repoUpdate.Status;
-                    repo.LastSyncedAt = DateTime.UtcNow;
-                }
+                // If it's in the excluded list, set Selected to false, otherwise true
+                repo.Selected = !excludedIds.Contains(repo.Id);
             }
-
+            
             await _context.SaveChangesAsync();
-            return Ok(new { Message = "Repositories updated successfully" });
+
+            // Return updated list
+            var updatedRepositories = allRepos.Select(r => new {
+                Id = r.Id,
+                Name = r.Name,
+                Type = r.Type,
+                Status = r.Status,
+                Selected = r.Selected
+            }).ToList();
+
+            return Ok(updatedRepositories);
         }
 
         [HttpPost("get-scopes")]

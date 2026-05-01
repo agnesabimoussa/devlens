@@ -112,6 +112,7 @@ namespace project
         public string FullName {get; set;}
         public string Type {get; set;}
         public string Status {get; set;} // active, disabled, archived
+        public bool Selected {get; set;} = true; // selected or not for sync
         public DateTime LastSyncedAt {get; set;} = DateTime.UtcNow;
         public DateTime CreatedAt {get; set;}
         public ICollection<ReviewComment> ReviewComments { get; set; } // Navigation Property
