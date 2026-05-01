@@ -10,6 +10,7 @@ export default function SyncPage() {
   const [isLoading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const navigate = useNavigate();
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
     let isMounted = true;
@@ -36,7 +37,7 @@ export default function SyncPage() {
         }
       } catch (error) {
         if (isMounted) {
-          setError(error.response?.data || 'Failed to sync with GitHub. Please logout and try again.');
+          setError(error.response?.data || 'We couldn’t sync your GitHub data right now. Please try again, or disconnect and reconnect your token.');
           setLoading(false);
         }
       }
@@ -49,23 +50,37 @@ export default function SyncPage() {
     return () => {
       isMounted = false;
     };
-  }, [navigate]);
+  }, [navigate, attempt]);
 
   return (
     <main className={styles.page}>
       <section className={styles.content}>
         {/* Slogan */}
-        {(isLoading || error) && <Slogan />}
+        <Slogan />
 
         {/* error message*/}
         {error && (
-          <Error message={error} />
+          <>
+            <Error message={error} />
+            <div className={styles.actions}>
+              <button className={styles.primaryBtn} onClick={() => setAttempt((v) => v + 1)}>
+                Try again
+              </button>
+              <button className={styles.secondaryBtn} onClick={() => navigate("/login")}>
+                Back to login
+              </button>
+            </div>
+          </>
         )}
 
-        {/* loading spinner without card wrapper */}
+        {/* loading */}
         {isLoading && !error && (
-          <div className="flex flex-col items-center gap-6 mt-20">
-            <Loader message="Syncing your GitHub data..." />
+          <div className={styles.loadingContainer}>
+            <Loader
+              variant="inline"
+              message="Syncing your GitHub repositories and review comments…"
+              detail="This may take a moment depending on how many repositories you have."
+            />
           </div>
         )}
       </section>

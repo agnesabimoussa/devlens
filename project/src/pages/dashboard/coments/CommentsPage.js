@@ -53,7 +53,7 @@ export default function CommentsPage() {
 
                 {/* Loading spinner */}
                 {isLoading && (
-                    <Loader/>
+                    <Loader message="Loading your comments library…" detail="Grouping review comments by repository." />
                 )}
 
                 {/* Error message */}

@@ -10,6 +10,8 @@ import Error from "../../../../components/error/Error";
 // account settings
 export default function AccountPage() {
     const [isLoading, setIsLoading] = useState(true);
+    const [isSyncing, setIsSyncing] = useState(false);
+    const [isDisconnecting, setIsDisconnecting] = useState(false);
     const [error, setError] = useState(null);
     const [login, setLogin] = useState(null);
     const [displayName, setDisplayName] = useState(null);
@@ -23,17 +25,20 @@ export default function AccountPage() {
     // on every dashboard refresh, we refetch
     const handleSync = async (e) => {
         e.preventDefault();
+        if (isSyncing) return;
         const token = tokenInputRef.current.value.trim();
         if (!token) {
-        setError('Please enter a valid token');
+        setError('Please enter a GitHub token to sync.');
         return;
         }
         const CLASSIC_PAT_REGEX = /^ghp_[A-Za-z0-9]{36,}$/;
         if (!CLASSIC_PAT_REGEX.test(token)) {
-        setError('Please enter a valid token');
+        setError('That token doesn’t look valid. Please paste a GitHub classic token that starts with ghp_.');
         return;
         }
         try {
+            setIsSyncing(true);
+            setError(null);
             const response = await fetch('/api/sync/update-token', {
                 method: 'POST',
                 headers: {
@@ -51,18 +56,23 @@ export default function AccountPage() {
             }
             // Success - reload settings to show "Last synced" update etc.
             tokenInputRef.current.value = "";
-            loadUserSettings();
+            await loadUserSettings();
         }
         catch {
-            setError('Network error. Please check your connection and try again');
+            setError('Network error. Please check your connection and try again.');
             return;
+        } finally {
+            setIsSyncing(false);
         }
     }
 
     // disconnect account, clear token, clear data, redirect to login
     const handleDisconnect = async (e) => {
         e.preventDefault();
+        if (isDisconnecting) return;
         try {
+            setIsDisconnecting(true);
+            setError(null);
             const response = await fetch('/api/sync/logout', {
                 method: 'POST',
                 headers: {
@@ -84,6 +94,8 @@ export default function AccountPage() {
         }
         catch(err) {
             setError("Failed to disconnect GitHub account. Please try again later.");
+        } finally {
+            setIsDisconnecting(false);
         }
     }
 
@@ -116,7 +128,7 @@ export default function AccountPage() {
             setDisplayName(settings.displayName);
             setPublicRepos(settings.publicRepos);
             setPrivateRepos(settings.privateRepos);
-            setLastSynced(settings.lastSynced ? new Date(settings.lastSynced).toLocaleString() : "Never");
+            setLastSynced(settings.lastSynced ? new Date(settings.lastSynced).toLocaleString("en-LB", { timeZone: "Asia/Beirut" }) : "Never");
         }
         catch(err) {
             setError("Failed to load account settings. Please try again later.");
@@ -201,9 +213,23 @@ export default function AccountPage() {
                         </div>
                     )}
 
+                    {(isSyncing || isDisconnecting) && (
+                        <div className={styles.actionNotice}>
+                            <Loader
+                                variant="inline"
+                                message={isDisconnecting ? "Disconnecting your account…" : "Syncing your GitHub data…"}
+                                detail={isDisconnecting ? "Cleaning up your local DevLens data." : "Fetching repositories and review comments."}
+                            />
+                        </div>
+                    )}
+
                     <div className={styles.buttonGroup}>
-                        <button className={styles.primaryBtn} onClick={handleSync}>Sync now</button>
-                        <button className={styles.dangerBtn} onClick={handleDisconnect}>Disconnect account</button>
+                        <button className={styles.primaryBtn} onClick={handleSync} disabled={isLoading || isSyncing || isDisconnecting}>
+                            {isSyncing ? "Syncing…" : "Sync now"}
+                        </button>
+                        <button className={styles.dangerBtn} onClick={handleDisconnect} disabled={isLoading || isSyncing || isDisconnecting}>
+                            {isDisconnecting ? "Disconnecting…" : "Disconnect account"}
+                        </button>
                     </div>
                 </section>
             </div>

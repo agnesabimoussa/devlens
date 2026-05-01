@@ -1,46 +1,58 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import styles from './App.module.css';
-import Loader from "../components/loader/Loader";
+import styles from "./App.module.css";
 
-// decide which component to show based on session exists or not
 export default function App() {
-    const [isLoading, setIsLoading] = useState(true);
-    const navigate = useNavigate();
+  const navigate = useNavigate();
 
-    useEffect(() => {
-        let isMounted = true;
-        const checkSession = async () => {
-            setIsLoading(true);
-            try {
-                const response = await fetch("/api/sync/check-session");
-                const data = await response.json();
+  useEffect(() => {
+    let isMounted = true;
+    const minSplashMs = 1600;
+    const startedAt = Date.now();
 
-                if (!isMounted) return;
+    const go = (path) => {
+      const remaining = Math.max(0, minSplashMs - (Date.now() - startedAt));
+      setTimeout(() => {
+        if (isMounted) navigate(path);
+      }, remaining);
+    };
 
-                if (data.valid) {
-                    localStorage.setItem("session_token", data.session_token);
-                    navigate("/sync");
-                } else {
-                    navigate("/login");
-                }
-            } catch (error) {
-                if (isMounted) navigate("/login");
-            } finally {
-                if (isMounted) setIsLoading(false);
-            }
-        };
-        checkSession();
-        return () => {
-            isMounted = false;
-        };
-    }, [navigate]);
+    const checkSession = async () => {
+      try {
+        const response = await fetch("/api/sync/check-session");
+        const data = await response.json();
+        if (!isMounted) return;
 
-    if (isLoading) {
-        return (
-            <main className={styles.page}></main>
-        );
-    }
+        if (data?.valid) {
+          localStorage.setItem("session_token", data.session_token);
+          go("/sync");
+          return;
+        }
 
-    return null;
+        go("/login");
+      } catch {
+        if (!isMounted) return;
+        go("/login");
+      }
+    };
+
+    checkSession();
+    return () => {
+      isMounted = false;
+    };
+  }, [navigate]);
+
+  return (
+    <main className={styles.page}>
+      <section className={styles.center}>
+        <div className={styles.brand} aria-label="DevLens">
+          <div className={styles.wordmark}>
+            <span className={styles.dev}>Dev</span>
+            <span className={styles.lens}>Lens</span>
+          </div>
+          <div className={styles.tagline}>DEVELOPER GROWTH</div>
+        </div>
+      </section>
+    </main>
+  );
 }

@@ -57,7 +57,9 @@ namespace project.Controllers
                 ? repositorySyncDates.Max() 
                 : DateTime.MinValue;
 
-            var syncedAtString = lastSyncedAt == DateTime.MinValue ? "Never" : lastSyncedAt.ToString("o");
+            var syncedAtString = lastSyncedAt == DateTime.MinValue
+                ? "Never"
+                : DateTime.SpecifyKind(lastSyncedAt, DateTimeKind.Utc).ToString("o");
 
              // top classification received accross all repos
             var topClassification = await _context.ReviewComments.AsNoTracking()
@@ -146,7 +148,7 @@ namespace project.Controllers
 
             var repoData = await _context.Repositories
                 .AsNoTracking()
-                .Where(r => r.UserId == userId)
+                .Where(r => r.UserId == userId && r.Selected)
                 .Select(r => new {
                     r.Name,
                     Comments = r.ReviewComments
@@ -156,7 +158,7 @@ namespace project.Controllers
                             GivenBy = rc.GivenBy,
                             PullRequestUrl = rc.PullRequestUrl,
                             FilePath = rc.FilePath,
-                            CreatedAt = rc.CreatedAt,
+                            CreatedAt = DateTime.SpecifyKind(rc.CreatedAt, DateTimeKind.Utc).ToString("o"),
                             GithubCommentId = rc.GithubCommentId
                         })
                         .ToList()
@@ -192,7 +194,9 @@ namespace project.Controllers
                 DisplayName = user.Name,
                 PublicRepos = userinfo?.PublicRepos ?? 0,
                 PrivateRepos = userinfo?.PrivateRepos ?? 0,
-                LastSynced = userinfo?.LastUpdated.ToString("o") ?? "Never"
+                LastSynced = userinfo == null
+                    ? "Never"
+                    : DateTime.SpecifyKind(userinfo.LastUpdated, DateTimeKind.Utc).ToString("o")
             });
         }
 

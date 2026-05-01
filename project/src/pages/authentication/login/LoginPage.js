@@ -3,14 +3,18 @@ import { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Error from '../../../components/error/Error';
 import Slogan from '../../../components/brand/Slogan';
+import Loader from "../../../components/loader/Loader";
 
 export default function LoginPage() {
   const tokenRef = useRef(null);
   const [error, setError] = useState(null);
+  const [isLoading, setIsLoading] = useState(false);
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     if (e) e.preventDefault();
+    if (isLoading) return;
+
     const token = tokenRef.current?.value;
     if (!token) {
       setError('Please enter a valid token');
@@ -22,6 +26,7 @@ export default function LoginPage() {
       return;
     }
     setError(null);
+    setIsLoading(true);
     try {
       const response = await fetch("/api/sync/login", {
         method: "POST",
@@ -42,6 +47,8 @@ export default function LoginPage() {
       navigate("/sync");
     } catch (err) {
       setError('Network error. Please check your connection and try again');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -59,6 +66,11 @@ export default function LoginPage() {
         </p>
 
         {error && <Error message={error} />}
+        {isLoading && (
+          <div className={styles.loadingNotice}>
+            <Loader variant="inline" message="Validating your token with GitHub…" detail="Hang tight — this only takes a few seconds." />
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className={styles.formCard}>
           <label className={styles.label}>
@@ -68,6 +80,7 @@ export default function LoginPage() {
               type="text"
               placeholder="ghp_xxxxxxxxxxxxx"
               ref={tokenRef}
+              disabled={isLoading}
             />
           </label>
           <p className={styles.tokenHint}>
@@ -78,7 +91,9 @@ export default function LoginPage() {
             {"-> "}
             We've pre-selected the required scopes for you
           </p>
-          <button type="submit" className={styles.button}>Connect GitHub</button>
+          <button type="submit" className={styles.button} disabled={isLoading}>
+            {isLoading ? "Connecting…" : "Connect GitHub"}
+          </button>
           <div className={styles.divider} />
           <div className={styles.notice}>
             <p>Your token is stored locally only. We never send it to any server. </p>

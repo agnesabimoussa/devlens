@@ -2,19 +2,22 @@ import styles from './Loader.module.css';
 import {TailSpin} from 'react-loader-spinner';
 
 export default function Loader (props) {
+    const variant = props.variant === "inline" ? "inline" : "card";
+    const size = Number.isFinite(props.size) ? props.size : 45;
+    const message = props.message || "Loading…";
+
     return (
-        <div className={styles.wrapper}>
+        <div className={variant === "inline" ? styles.inlineWrapper : styles.wrapper}>
             <TailSpin
-                height="45"
-                width="45"
+                height={String(size)}
+                width={String(size)}
                 color="#6ec8ff"
                 ariaLabel="loading"
             />
-            {props.message ? (
-                <p className={styles.text}>{props.message}</p>
-            ) : (
-                <p className={styles.text}>Loading data...</p>
-            )}
+            <p className={styles.text}>{message}</p>
+            {props.detail ? (
+                <p className={styles.detail}>{props.detail}</p>
+            ) : null}
         </div>
     );
 }

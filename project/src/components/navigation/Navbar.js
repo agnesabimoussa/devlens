@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import styles from './Navbar.module.css';
 import logo from '../../assets/devlens_logo.png';
 import links from './Navigation';
@@ -7,6 +7,8 @@ import links from './Navigation';
 export default function Navbar() {
     const [imgError, setImgError] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
+    const [isHidden, setIsHidden] = useState(false);
+    const lastScrollYRef = useRef(0);
 
     // call an endpoint that will do and dowload the report
     const exportReport = async (e) => {
@@ -17,10 +19,32 @@ export default function Navbar() {
         setImgError(false);
     }, []);
 
+    useEffect(() => {
+        const onScroll = () => {
+            const scrollY = window.scrollY || 0;
+            const last = lastScrollYRef.current;
+            const isScrollingDown = scrollY > last;
+
+            // Hide only after user starts scrolling and is moving down
+            if (scrollY > 80 && isScrollingDown) {
+                setIsHidden(true);
+                setIsMenuOpen(false);
+            } else {
+                setIsHidden(false);
+            }
+
+            lastScrollYRef.current = scrollY;
+        };
+
+        lastScrollYRef.current = window.scrollY || 0;
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
     const toggleMenu = () => setIsMenuOpen(!isMenuOpen);
 
     return (
-        <header className={styles.header}>
+        <header className={`${styles.header} ${isHidden ? styles.hidden : ''}`}>
             <div className={styles.navContainer}>
                 <div className={styles.logoSection}>
                     <img src={logo} alt="Logo" className={styles.logo} />

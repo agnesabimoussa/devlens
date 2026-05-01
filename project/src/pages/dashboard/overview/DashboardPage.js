@@ -38,6 +38,35 @@ export default function DashboardPage() {
   const [totalDocsIssues, setTotalDocsIssues] = useState(0);
   const [totalUnknownIssues, setTotalUnknownIssues] = useState(0);
 
+  const sentenceCase = (value) => {
+    if (!value) return value;
+    const s = String(value).toLowerCase();
+    return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+
+  const topIssueCount = (() => {
+    switch (String(topIssue || "").toUpperCase()) {
+      case "NAMING":
+        return totalNamingIssues;
+      case "LOGIC":
+        return totalLogicIssues;
+      case "PERFORMANCE":
+        return totalPerformanceIssues;
+      case "SECURITY":
+        return totalSecurityIssues;
+      case "STYLE":
+        return totalStyleIssues;
+      case "TEST":
+        return totalTestIssues;
+      case "DOCS":
+        return totalDocsIssues;
+      case "UNKNOWN":
+        return totalUnknownIssues;
+      default:
+        return 0;
+    }
+  })();
+
   // Insights data
   const kpiData = [
     {
@@ -54,13 +83,13 @@ export default function DashboardPage() {
     },
     {
       title: "Top Issue",
-      metric: topIssue || "NO ISSUES",
+      metric: sentenceCase(topIssue || "NO ISSUES"),
       delta: "Classification",
       deltaType: topIssue === "UNKNOWN" ? "moderateDecrease" : "unchanged",
     },
     {
       title: "Last Synced",
-      metric: syncDate && syncDate !== "Never" ? formatDistanceToNow(parseISO(syncDate), { addSuffix: true }).toUpperCase() : "Never",
+      metric: syncDate && syncDate !== "Never" ? sentenceCase(formatDistanceToNow(parseISO(syncDate), { addSuffix: true })) : "Never",
       delta: "Status",
       deltaType: syncDate === "Never" ? "decrease" : "unchanged",
     },
@@ -166,8 +195,9 @@ export default function DashboardPage() {
             <Grid numItemsLg={3} className="gap-4 mb-8">
               {topIssue && topIssue !== "NO ISSUES" && (
                 <AlertCard text="top Issue"
-                            description={totalComments > 0 ? (totalNamingIssues / totalComments * 100).toFixed(0) +
-                              "% of comments are about " + topIssue.toLowerCase() : "No issues detected in your codebase. Great job!"}/>
+                            description={totalComments > 0
+                              ? `${Math.round((topIssueCount / totalComments) * 100)}% of comments are about ${String(topIssue).toLowerCase()}.`
+                              : "No issues detected in your codebase. Great job!"}/>
               )}
 
               <AlertCard text="Achievement"
@@ -184,7 +214,8 @@ export default function DashboardPage() {
               <Chart title="Breakdown by Category"
                       totalComments={totalComments}
                       chartData={chartData}
-                      categoryColors={categoryHexColors} />
+                      categoryColors={categoryColors}
+                      categoryHexColors={categoryHexColors} />
 
               {/* ProgressChart */}
               <ProgressChart title="Category Impact"
@@ -197,7 +228,7 @@ export default function DashboardPage() {
                             totalTestIssues={totalTestIssues}
                             totalDocsIssues={totalDocsIssues}
                             totalUnknownIssues={totalUnknownIssues}
-                            categoryColors={categoryHexColors} />
+                            categoryColors={categoryColors} />
             </div>
           </div>
         )}

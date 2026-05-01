@@ -21,7 +21,7 @@ export default function CommentCard(props) {
         if (!createdAt) return null;
         const date = new Date(createdAt);
         if (Number.isNaN(date.getTime())) return String(createdAt);
-        return date.toLocaleString();
+        return date.toLocaleString("en-LB", { timeZone: "Asia/Beirut" });
     })();
 
     return (

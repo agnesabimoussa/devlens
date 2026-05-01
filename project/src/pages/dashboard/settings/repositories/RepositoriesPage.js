@@ -10,6 +10,7 @@ import {useNavigate} from 'react-router-dom';
 export default function RepositoriesPage() {
     const [error, setError] = useState(null);
     const [isLoading, setIsLoading] = useState(true);
+    const [isSaving, setIsSaving] = useState(false);
     const [repositories, setRepositories] = useState([]);
     const [selectedRepos, setSelectedRepos] = useState(new Set());
     const [typeFilter, setTypeFilter] = useState('all');
@@ -86,13 +87,15 @@ export default function RepositoriesPage() {
     const handleSync = async (e) => {
         // sync selected repositories with backend
         e.preventDefault();
+        if (isSaving) return;
         const session_token = localStorage.getItem("session_token");
         if (!session_token) {
             setError("No session token found. Please log in again.");
             return;
         }
 
-        setIsLoading(true);
+        setIsSaving(true);
+        setError(null);
         try {
             // Send excluded repos (the ones that are NOT in selectedRepos set)
             const excludedData = repositories
@@ -117,7 +120,6 @@ export default function RepositoriesPage() {
             if (!response.ok) {
                 const data = await response.json();
                 setError(data.message || data.Message || "Failed to sync repositories. Please try again later.");
-                setIsLoading(false);
                 return;
             }
 
@@ -140,7 +142,7 @@ export default function RepositoriesPage() {
             setError("Failed to sync repositories. Please try again later.");
         }
         finally {
-            setIsLoading(false);
+            setIsSaving(false);
         }
     };
 
@@ -262,13 +264,23 @@ export default function RepositoriesPage() {
                                 )}
                             </div>
 
+                            {isSaving && (
+                                <div className={styles.actionNotice}>
+                                    <Loader
+                                        variant="inline"
+                                        message="Saving your tracked repositories…"
+                                        detail="Updating your dashboard to reflect your selection."
+                                    />
+                                </div>
+                            )}
+
                             <div className={styles.buttonGroup}>
                                 <button
                                     className={styles.primaryBtn}
                                     onClick={handleSync}
-                                    disabled={selectedRepos.size === 0}
+                                    disabled={selectedRepos.size === 0 || isSaving}
                                 >
-                                    Sync {selectedRepos.size > 0 ? `(${selectedRepos.size})` : ''} now
+                                    {isSaving ? "Saving…" : `Sync ${selectedRepos.size > 0 ? `(${selectedRepos.size})` : ''} now`}
                                 </button>
                             </div>
                         </>
