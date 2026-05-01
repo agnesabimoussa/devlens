@@ -208,7 +208,7 @@ namespace project.Controllers
         // USER ID, SESSION
         public async Task<IActionResult> GetResults(int userId, string sessionToken)
         {
-            var syncStartedAtUtc = DateTime.UtcNow;
+            var syncStartedAtBeirut = TimeUtil.NowBeirut();
 
             // Clean up old data for this user to prevent table exhaustion
             var oldRepos = await _context.Repositories.Where(r => r.UserId == userId).ToListAsync();
@@ -277,8 +277,8 @@ namespace project.Controllers
                     FullName = repoFullName,
                     Type = isPrivate ? "private" : "public",
                     Status = status,
-                    LastSyncedAt = syncStartedAtUtc,
-                    CreatedAt = DateTime.Parse(creationDate, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal)
+                    LastSyncedAt = syncStartedAtBeirut,
+                    CreatedAt = TimeUtil.FromUtcToBeirut(DateTime.Parse(creationDate, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal))
                 };
                 
                 _context.Repositories.Add(repository);
@@ -304,7 +304,7 @@ namespace project.Controllers
                         GivenBy = comment.user.login,
                         PullRequestUrl = comment.pull_request_url,
                         FilePath = comment.path,
-                        CreatedAt = DateTime.Parse(comment.created_at?.ToString() ?? string.Empty, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal)
+                        CreatedAt = TimeUtil.FromUtcToBeirut(DateTime.Parse(comment.created_at?.ToString() ?? string.Empty, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal))
                     };
                     _context.ReviewComments.Add(reviewComment);
                     await _context.SaveChangesAsync();
@@ -327,7 +327,7 @@ namespace project.Controllers
                 UserId = userId,
                 PublicRepos = db_public_repos,
                 PrivateRepos = db_private_repos,
-                LastUpdated = syncStartedAtUtc
+                LastUpdated = syncStartedAtBeirut
             };
             _context.UserInfos.Add(user_info);
             await _context.SaveChangesAsync();

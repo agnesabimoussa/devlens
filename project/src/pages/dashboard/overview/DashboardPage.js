@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { Grid, Title, Text } from '@tremor/react';
-import { formatDistanceToNow, parseISO } from 'date-fns';
+import { parseISO } from 'date-fns';
 import styles from './DashboardPage.module.css';
 import Navbar from '../../../components/navigation/Navbar';
 import Loader from '../../../components/loader/Loader';
@@ -42,6 +42,20 @@ export default function DashboardPage() {
     if (!value) return value;
     const s = String(value).toLowerCase();
     return s.charAt(0).toUpperCase() + s.slice(1);
+  };
+
+  const formatBeirutDateTime = (isoString) => {
+    if (!isoString || isoString === "Never") return "Never";
+    const date = parseISO(isoString);
+    if (Number.isNaN(date.getTime())) return "Never";
+    return date.toLocaleString("en-LB", {
+      timeZone: "Asia/Beirut",
+      year: "numeric",
+      month: "short",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    });
   };
 
   const topIssueCount = (() => {
@@ -89,7 +103,7 @@ export default function DashboardPage() {
     },
     {
       title: "Last Synced",
-      metric: syncDate && syncDate !== "Never" ? sentenceCase(formatDistanceToNow(parseISO(syncDate), { addSuffix: true })) : "Never",
+      metric: formatBeirutDateTime(syncDate),
       delta: "Status",
       deltaType: syncDate === "Never" ? "decrease" : "unchanged",
     },
@@ -176,7 +190,7 @@ export default function DashboardPage() {
               <div>
                 <Title className="text-2xl font-bold text-white tracking-tight"> Summary Dashboard </Title>
                 <Text className="text-zinc-500 mt-1 text-sm">
-                  {totalComments} comments across {totalRepos} repos • Last synced {syncDate && syncDate !== "Never" ? formatDistanceToNow(parseISO(syncDate), { addSuffix: true }) : "Never"}
+                  {totalComments} comments across {totalRepos} repos • Last synced {formatBeirutDateTime(syncDate)}
                 </Text>
               </div>
             </div>

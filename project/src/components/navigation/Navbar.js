@@ -64,17 +64,17 @@ export default function Navbar() {
                                     </a>
                                 </li>
                             ))}
-                            <li className={styles.navItemMobileOnly}>
+                            {/* <li className={styles.navItemMobileOnly}>
                                 <button onClick={(e) => { exportReport(e); setIsMenuOpen(false); }} className={styles.exportBtnMobile}> 
                                     Export Report 
                                 </button>
-                            </li>
+                            </li> */}
                         </ul>
                     </nav>
                 </div>
 
                 <div className={styles.rightSection}>
-                    <button onClick={exportReport} className={styles.exportBtn}> Export Report </button>
+                    {/* <button onClick={exportReport} className={styles.exportBtn}> Export Report </button> */}
                     <div className={styles.userProfile}>
                         {localStorage.getItem("avatarUrl") && !imgError && (
                             <div className={styles.profileCircle}>

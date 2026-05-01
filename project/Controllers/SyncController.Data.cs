@@ -48,14 +48,16 @@ namespace project.Controllers
             var total_comments = await _context.ReviewComments.AsNoTracking()
                 .CountAsync(rc => rc.Repository.UserId == user.Id && rc.Repository.Selected);
 
-            var repositorySyncDates = await _context.Repositories.AsNoTracking()
-                .Where(r => r.UserId == user.Id && r.Selected)
-                .Select(r => r.LastSyncedAt)
-                .ToListAsync();
-
-            var lastSyncedAt = repositorySyncDates.Any()
-                ? repositorySyncDates.Max() 
-                : DateTime.MinValue;
+            // Keep "Last synced" consistent with Settings page (UserInfos.LastUpdated).
+            // Fallback to repositories' LastSyncedAt if UserInfo is missing for any reason.
+            var lastSyncedAt = session.User?.UserInfo?.LastUpdated ?? DateTime.MinValue;
+            if (lastSyncedAt == DateTime.MinValue)
+            {
+                lastSyncedAt = await _context.Repositories.AsNoTracking()
+                    .Where(r => r.UserId == user.Id && r.Selected)
+                    .Select(r => (DateTime?)r.LastSyncedAt)
+                    .MaxAsync() ?? DateTime.MinValue;
+            }
 
             var syncedAtString = lastSyncedAt == DateTime.MinValue
                 ? "Never"

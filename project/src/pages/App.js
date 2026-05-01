@@ -7,7 +7,7 @@ export default function App() {
 
   useEffect(() => {
     let isMounted = true;
-    const minSplashMs = 1600;
+    const minSplashMs = 0; // Removed delay
     const startedAt = Date.now();
 
     const go = (path) => {
@@ -44,15 +44,7 @@ export default function App() {
 
   return (
     <main className={styles.page}>
-      <section className={styles.center}>
-        <div className={styles.brand} aria-label="DevLens">
-          <div className={styles.wordmark}>
-            <span className={styles.dev}>Dev</span>
-            <span className={styles.lens}>Lens</span>
-          </div>
-          <div className={styles.tagline}>DEVELOPER GROWTH</div>
-        </div>
-      </section>
+      {/* Dark background only while redirecting */}
     </main>
   );
 }
