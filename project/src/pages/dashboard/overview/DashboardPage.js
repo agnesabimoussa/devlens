@@ -10,7 +10,7 @@ import Insights from "../../../components/charts/Insights";
 import Chart from "../../../components/charts/Chart";
 import ProgressChart from "../../../components/charts/ProgressChart";
 import AlertCard from "../../../components/charts/AlertCard";
-import { categoryColors, categoryHexColors } from '../../../../colors/CategoryColors';
+import { categoryColors, categoryHexColors } from "../../../colors/CategoryColors";
 
 
 export default function DashboardPage() {
