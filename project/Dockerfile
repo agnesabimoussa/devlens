@@ -1,31 +1,35 @@
-FROM microsoft/dotnet:2.0-sdk AS build-env
+# Use the official .NET 8.0 SDK image as the build environment
+FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build-env
 
 WORKDIR /app
 
-RUN curl -sL https://deb.nodesource.com/setup_8.x |  bash
-RUN apt-get install -y nodejs
-RUN curl -o- -L https://yarnpkg.com/install.sh | bash -s -- --version 1.7.0
-ENV PATH="$PATH:/root/.yarn/bin"
+# Install Node.js (needed for npm run build)
+RUN apt-get update && apt-get install -y \
+    curl \
+    && curl -sL https://deb.nodesource.com/setup_18.x | bash - \
+    && apt-get install -y nodejs \
+    && rm -rf /var/lib/apt/lists/*
 
-# copy csproj and restore as distinct layers
+# Copy the csproj and restore dependencies
 COPY *.csproj ./
+RUN dotnet restore
 
-# copy and build everything else
+# Copy the rest of the application files
 COPY . ./
 
-# build steps
-RUN yarn cache clean
-RUN yarn
-RUN dotnet restore
+# Install npm dependencies and build the application
+RUN npm install
 RUN dotnet publish -c Release -o out
 
-# Build runtime image
-FROM microsoft/aspnetcore:2.0
+# Build the runtime image
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
 COPY --from=build-env /app/out/ ./
-COPY --from=build-env /app/wwwroot ./wwwroot
 
-EXPOSE 3000
+# Expose the port (Railway uses PORT environment variable)
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
 
 ENTRYPOINT ["dotnet", "project.dll"]
+
 
