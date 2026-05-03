@@ -55,11 +55,11 @@ namespace project.Controllers
         private readonly IHttpContextAccessor _httpContextAccessor;
         private readonly IChatCompletionService _chatCompletionService;
 
-        public SyncController(IConfiguration configuration, AppDbContext context, HttpClient httpClient, IHttpContextAccessor httpContextAccessor, IChatCompletionService chatCompletionService)
+        public SyncController(IConfiguration configuration, AppDbContext context, IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContextAccessor, IChatCompletionService chatCompletionService)
         {
             _configuration = configuration;
             _context = context;
-            _httpClient = httpClient;
+            _httpClient = httpClientFactory.CreateClient("GitHubApi");
             _httpContextAccessor = httpContextAccessor;
             _chatCompletionService = chatCompletionService;
         }

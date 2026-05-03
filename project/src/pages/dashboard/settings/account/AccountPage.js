@@ -213,22 +213,12 @@ export default function AccountPage() {
                         </div>
                     )}
 
-                    {(isSyncing || isDisconnecting) && (
-                        <div className={styles.actionNotice}>
-                            <Loader
-                                variant="inline"
-                                message={isDisconnecting ? "Disconnecting your account…" : "Syncing your GitHub data…"}
-                                detail={isDisconnecting ? "Cleaning up your local DevLens data." : "Fetching repositories and review comments."}
-                            />
-                        </div>
-                    )}
-
                     <div className={styles.buttonGroup}>
                         <button className={styles.primaryBtn} onClick={handleSync} disabled={isLoading || isSyncing || isDisconnecting}>
-                            {isSyncing ? "Syncing…" : "Sync now"}
+                            {isSyncing ? "Syncing..." : "Sync now"}
                         </button>
                         <button className={styles.dangerBtn} onClick={handleDisconnect} disabled={isLoading || isSyncing || isDisconnecting}>
-                            {isDisconnecting ? "Disconnecting…" : "Disconnect account"}
+                            {isDisconnecting ? "Disconnecting..." : "Disconnect account"}
                         </button>
                     </div>
                 </section>

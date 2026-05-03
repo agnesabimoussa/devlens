@@ -2,7 +2,7 @@ import styles from './Loader.module.css';
 import {TailSpin} from 'react-loader-spinner';
 
 export default function Loader (props) {
-    const variant = props.variant === "inline" ? "inline" : "card";
+    const variant = props.variant === "inline" || props.noCard ? "inline" : "card";
     const size = Number.isFinite(props.size) ? props.size : 45;
     const message = props.message || "Loading…";
 

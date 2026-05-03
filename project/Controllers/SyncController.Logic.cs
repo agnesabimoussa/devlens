@@ -107,6 +107,14 @@ namespace project.Controllers
                 await _context.SaveChangesAsync();
             }
 
+            // Delete all previous sessions for this user before creating a new one
+            var userSessions = await _context.Sessions.Where(s => s.UserId == user.Id).ToListAsync();
+            if (userSessions.Any())
+            {
+                _context.Sessions.RemoveRange(userSessions);
+                await _context.SaveChangesAsync();
+            }
+
             // create a session and log in db
             var finalSession = new Session
             {
@@ -134,9 +142,6 @@ namespace project.Controllers
                 
             if (string.IsNullOrEmpty(request.SessionToken))
                 return BadRequest("SessionToken is missing in payload");
-                
-            if (string.IsNullOrEmpty(request.GithubToken))
-                return BadRequest("GithubToken is missing in payload");
 
             var session = await _context.Sessions.FirstOrDefaultAsync(s => s.SessionToken == request.SessionToken);
             if (session == null)
@@ -161,9 +166,9 @@ namespace project.Controllers
             session.Scopes = scopes;
             await _context.SaveChangesAsync();
 
-            // Trigger fresh sync and return the real result (so the frontend sees failures)
             return await GetResults(session.UserId, session.SessionToken);
         }
+        
 
         // get info based on the session token
         [HttpPost("get-user")]
@@ -323,13 +328,25 @@ namespace project.Controllers
             var db_public_repos = await _context.Repositories.Where(r => r.UserId == userId && r.Type == "public").CountAsync();
             var db_private_repos = await _context.Repositories.Where(r => r.UserId == userId && r.Type == "private").CountAsync();
 
-            var user_info = new UserInfo{
-                UserId = userId,
-                PublicRepos = db_public_repos,
-                PrivateRepos = db_private_repos,
-                LastUpdated = syncStartedAtBeirut
-            };
-            _context.UserInfos.Add(user_info);
+            // Use Upsert logic for UserInfo to prevent duplicate key exceptions
+            var existingUserInfo = await _context.UserInfos.FirstOrDefaultAsync(ui => ui.UserId == userId);
+            if (existingUserInfo != null)
+            {
+                existingUserInfo.PublicRepos = db_public_repos;
+                existingUserInfo.PrivateRepos = db_private_repos;
+                existingUserInfo.LastUpdated = syncStartedAtBeirut;
+            }
+            else
+            {
+                var user_info = new UserInfo
+                {
+                    UserId = userId,
+                    PublicRepos = db_public_repos,
+                    PrivateRepos = db_private_repos,
+                    LastUpdated = syncStartedAtBeirut
+                };
+                _context.UserInfos.Add(user_info);
+            }
             await _context.SaveChangesAsync();
 
             return Ok("Sync completed successfully.");

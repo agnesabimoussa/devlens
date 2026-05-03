@@ -8,8 +8,10 @@ export default function Header() {
       <div className={styles.brand}>
         <img className={styles.logo} src={logo} alt="DevLens Logo" />
         <p className={styles.title}>
-          <span className={styles.dev}>Dev</span>
-          <span className={styles.lens}>Lens</span>
+          <span className={styles.nameWrapper}>
+            <span className={styles.dev}>Dev</span>
+            <span className={styles.lens}>Lens</span>
+          </span>
         </p>
       </div>
     </header>

@@ -53,7 +53,9 @@ export default function CommentsPage() {
 
                 {/* Loading spinner */}
                 {isLoading && (
-                    <Loader message="Loading your comments library…" detail="Grouping review comments by repository." />
+                    <div className={styles.loaderContainer}>
+                        <Loader message="Loading your comments library…" detail="Grouping review comments by repository." noCard />
+                    </div>
                 )}
 
                 {/* Error message */}

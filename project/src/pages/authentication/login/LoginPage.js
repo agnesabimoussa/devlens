@@ -3,7 +3,6 @@ import { useRef, useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Error from '../../../components/error/Error';
 import Slogan from '../../../components/brand/Slogan';
-import Loader from "../../../components/loader/Loader";
 
 export default function LoginPage() {
   const tokenRef = useRef(null);
@@ -66,11 +65,6 @@ export default function LoginPage() {
         </p>
 
         {error && <Error message={error} />}
-        {isLoading && (
-          <div className={styles.loadingNotice}>
-            <Loader variant="inline" message="Validating your token with GitHub…" detail="Hang tight — this only takes a few seconds." />
-          </div>
-        )}
 
         <form onSubmit={handleSubmit} className={styles.formCard}>
           <label className={styles.label}>
@@ -92,7 +86,7 @@ export default function LoginPage() {
             We've pre-selected the required scopes for you
           </p>
           <button type="submit" className={styles.button} disabled={isLoading}>
-            {isLoading ? "Connecting…" : "Connect GitHub"}
+            {isLoading ? "Validating token..." : "Connect GitHub"}
           </button>
           <div className={styles.divider} />
           <div className={styles.notice}>

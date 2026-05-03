@@ -131,6 +131,8 @@ export default function DashboardPage() {
       return;
     }
     try {
+      // refresh data
+      // get dashboard data
       const response = await axios.post('/api/sync/dashboard-data', { SessionToken: SessionToken });
       const d = response.data;
       setAvatarUrl(d.avatarUrl);
@@ -150,32 +152,48 @@ export default function DashboardPage() {
       setTotalTestIssues(d.totalTestIssues);
       setTotalDocsIssues(d.totalDocsIssues);
       setTotalUnknownIssues(d.totalUnknownIssues);
-      console.log(d);
+      // console.log(d);
     }
     catch (error) {
       setError('Failed to load dashboard data. Please try again later.');
-      console.log(error);
+      // console.log(error);
     }
     finally {
       setLoading(false);
     }
   }
 
-  // refresh -> re-query database
   useEffect(() => {
+    // reset all states when component mounts
+    setError(null);
+    setAvatarUrl(null);
+    setName(null);
+    setTotalComments(0);
+    setTotalRepos(0);
+    setSyncDate(null);
+    setTopIssue(null);
+    setTip(null);
+    setTotalNamingIssues(0);
+    setTotalLogicIssues(0);
+    setTotalPerformanceIssues(0);
+    setTotalSecurityIssues(0);
+    setTotalStyleIssues(0);
+    setTotalTestIssues(0);
+    setTotalDocsIssues(0);
+    setTotalUnknownIssues(0);
     loadData();
   }, []);
 
   return (
     <main className={styles.page}>
       {/* navigation bar - links */}
-      <Navbar avatarUrl={avatarUrl} name={name} />
+      <Navbar token={SessionToken} />
 
       <div className={styles.content}>
       {/* Loading */}
         {isLoading ? (
-          <div className={styles.loadingCard}>
-            <Loader message="Loading dashboard data..." />
+          <div className={styles.loaderContainer}>
+            <Loader message="Loading dashboard data..." noCard />
           </div>
 
           // error message

@@ -38,6 +38,7 @@ namespace project.Controllers
                 return Unauthorized("Invalid session token");
 
             var user = session.User;
+
             var name = user.GitHubLogin;
             var avatarUrl = user.ProfileUrl;
 

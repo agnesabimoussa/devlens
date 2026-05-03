@@ -264,23 +264,13 @@ export default function RepositoriesPage() {
                                 )}
                             </div>
 
-                            {isSaving && (
-                                <div className={styles.actionNotice}>
-                                    <Loader
-                                        variant="inline"
-                                        message="Saving your tracked repositories…"
-                                        detail="Updating your dashboard to reflect your selection."
-                                    />
-                                </div>
-                            )}
-
                             <div className={styles.buttonGroup}>
                                 <button
                                     className={styles.primaryBtn}
                                     onClick={handleSync}
                                     disabled={selectedRepos.size === 0 || isSaving}
                                 >
-                                    {isSaving ? "Saving…" : `Sync ${selectedRepos.size > 0 ? `(${selectedRepos.size})` : ''} now`}
+                                    {isSaving ? "Saving..." : `Sync ${selectedRepos.size > 0 ? `(${selectedRepos.size})` : ""} now`}
                                 </button>
                             </div>
                         </>

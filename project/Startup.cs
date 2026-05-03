@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
+using project.Services.GitHub;
 
 namespace project
 {
@@ -31,7 +32,18 @@ namespace project
         public void ConfigureServices(IServiceCollection services)
         {
             services.AddMvc(options => options.EnableEndpointRouting = false);
-            services.AddHttpClient(); // Register HttpClient for dependency injection
+
+            // GitHub API outbound client + per-token throttling (5,000 requests/hour per token).
+            services.AddSingleton<IGitHubRateLimiterStore, GitHubRateLimiterStore>();
+            services.AddTransient<GitHubPerTokenRateLimitHandler>();
+            services.AddHttpClient("GitHubApi", client =>
+            {
+                client.BaseAddress = new Uri("https://api.github.com/");
+                client.DefaultRequestHeaders.Accept.Clear();
+                client.DefaultRequestHeaders.Accept.Add(new System.Net.Http.Headers.MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
+                client.DefaultRequestHeaders.Add("X-GitHub-Api-Version", "2022-11-28");
+                client.DefaultRequestHeaders.UserAgent.ParseAdd("DevLens");
+            }).AddHttpMessageHandler<GitHubPerTokenRateLimitHandler>();
 
             services.AddKernel()
                 .AddOllamaChatCompletion(
@@ -55,8 +67,8 @@ namespace project
             services.AddDistributedMemoryCache(); // REQUIRED for Sessions
             services.AddSession(options =>
             {
-                // never expires for now
-                options.IdleTimeout = TimeSpan.FromDays(36500);
+                // expires after 7 days of user never logs in
+                options.IdleTimeout = TimeSpan.FromDays(7);
                 options.Cookie.HttpOnly = true;
                 options.Cookie.IsEssential = true;
             });

@@ -17,5 +17,12 @@ You will need to first install docker.
 
 Once installed, you can use `npm run docker` to build and run a docker container called `reactapp`. Once this command completes, you can access the site by hitting `http://localhost:3000`, unless you tweak the port mapping in the build commands.
 
+## GitHub API rate limiting (per token)
+GitHub REST API tokens are limited to **5,000 requests per hour** (globally, per token). This project applies a **client-side throttle** to outbound GitHub API calls so we don’t exceed that limit:
+
+- `project/Services/GitHub/GitHubPerTokenRateLimitHandler.cs` enforces the limit per `Authorization: Bearer <token>`.
+- `project/Services/GitHub/GitHubRateLimiterStore.cs` keeps a limiter per token (sliding 1-hour window, 5,000 permits).
+- `project/Startup.cs` wires a named `HttpClient` called `GitHubApi` that uses the handler.
+
 ## Contributions! 
 If something doesn't work, or you think we need to change something, please let us know in the issues section!
