@@ -8,6 +8,7 @@
 
 # production
 /build
+/wwwroot
 
 # misc
 .DS_Store
@@ -19,9 +20,10 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-src/**/*.css
 
 bin
 obj
 Migrations
 node_modules
+
+.env

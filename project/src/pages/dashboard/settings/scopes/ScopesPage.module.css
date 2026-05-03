@@ -1,0 +1,166 @@
+.page {
+    min-height: 100vh;
+    background-color: #2a2a2a;
+    color: #e8e8e8;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+.header {
+    padding: 80px 24px 0;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.header h3 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 8px;
+}
+
+.header p {
+    font-size: 14px;
+    color: #9ca3af;
+}
+
+.container {
+    display: flex;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 24px 40px;
+    gap: 0;
+}
+
+.mainContent {
+    flex-grow: 1;
+    background: #242424;
+    border-radius: 0 16px 16px 0;
+    padding: 40px;
+    min-height: 500px;
+    border: 1px solid #333333;
+    border-left: none;
+    box-shadow: 10px 4px 20px rgba(0, 0, 0, 0.2);
+}
+
+.contentHeader h3 {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #ffffff;
+    display: block !important;
+    visibility: visible !important;
+}
+
+.contentHeader p {
+    font-size: 14px;
+    color: #9ca3af;
+    margin-bottom: 32px;
+    display: block !important;
+    visibility: visible !important;
+}
+
+.scopeList {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: #333;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid #333;
+    margin-bottom: 24px;
+}
+
+.scopeItem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: #1f1f1f;
+}
+
+.scopeInfo {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.scopeName {
+    font-weight: 600;
+    font-size: 14px;
+    color: #fff;
+    font-family: monospace;
+}
+
+.scopeDesc {
+    font-size: 13px;
+    color: #9ca3af;
+}
+
+.warningBox {
+    background: rgba(251, 191, 36, 0.1);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+}
+
+.warningTitle {
+    color: #fbbf24;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 8px;
+    display: block;
+}
+
+.warningText {
+    color: #d1d5db;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
+.buttonGroup {
+    display: flex;
+    justify-content: flex-start;
+    margin-top: 32px;
+}
+
+.githubBtn {
+    background: transparent;
+    border: 1px solid #444;
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.githubBtn:hover {
+    background: #333;
+    border-color: #555;
+}
+
+@media (max-width: 768px) {
+    .container {
+        flex-direction: column;
+        padding: 80px 16px 40px;
+    }
+
+    .mainContent {
+        border-radius: 0 0 16px 16px;
+        border-left: 1px solid #333333;
+        border-top: none;
+        padding: 24px;
+    }
+
+    .scopeItem {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .scopeItem > div:last-child {
+        align-self: flex-end;
+    }
+}

@@ -53,15 +53,10 @@ namespace project
             
             services.AddDbContext<AppDbContext>(options =>
             {
-                var connectionString = Configuration.GetConnectionString("DefaultConnection");
+                var connectionString = Environment.GetEnvironmentVariable("SUPABASE_CONNECTION_STRING") 
+                                       ?? Configuration.GetConnectionString("DefaultConnection");
 
-                // Avoid ServerVersion.AutoDetect() here because it opens a DB connection at startup and can
-                // prevent Kestrel from starting (which surfaces as CRA proxy ECONNREFUSED).
-                //
-                // Keep this in sync with your MySQL/MariaDB version if you rely on version-specific behavior.
-                var serverVersion = new MySqlServerVersion(new Version(8, 0, 0));
-
-                options.UseMySql(connectionString, serverVersion);
+                options.UseNpgsql(connectionString);
             });
             services.AddControllersWithViews();
             services.AddDistributedMemoryCache(); // REQUIRED for Sessions

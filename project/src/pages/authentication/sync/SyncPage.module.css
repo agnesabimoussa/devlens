@@ -1,0 +1,148 @@
+.page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #2a2a2a;
+  color: #e8e8e8;
+  font-family: "Inter", "Segoe UI", sans-serif;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.content {
+  height: 100%;
+  padding: 40px 32px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+}
+
+.branding {
+  position: absolute;
+  top: 40px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.devLens {
+  display: flex;
+  margin-left: -4px;
+}
+
+.logo {
+  height: 32px;
+  width: auto;
+}
+
+.dev { color: #ffffff; }
+.lens { color: #6ec8ff; }
+
+.syncCard {
+  background: #202020;
+  border: 1px solid #333333;
+  padding: 48px;
+  border-radius: 24px;
+  width: 100%;
+  max-width: 500px;
+  text-align: center;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+
+.tipSection {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid #333;
+  min-height: 100px;
+}
+
+.tipLabel {
+  color: #6ec8ff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.15em;
+  margin-bottom: 12px;
+}
+
+.tipText {
+  color: #b8bec8;
+  font-size: 15px;
+  line-height: 1.6;
+  animation: fadeIn 0.5s ease;
+}
+
+.progressStatus {
+  margin-top: 24px;
+  color: #555;
+  font-size: 12px;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.errorContainer {
+  margin-top: 80px;
+  width: 100%;
+  max-width: 500px;
+}
+
+.actions {
+  margin-top: 16px;
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.primaryBtn {
+  background: #6ec8ff;
+  color: #121212;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+
+.primaryBtn:hover {
+  transform: translateY(-1px);
+}
+
+.primaryBtn:active {
+  transform: translateY(0);
+  opacity: 0.95;
+}
+
+.secondaryBtn {
+  background: transparent;
+  color: #e8e8e8;
+  border: 1px solid #3a3a3a;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.secondaryBtn:hover {
+  border-color: #4a4a4a;
+}
+
+@media (max-width: 1200px) {
+  .content {
+    padding: 30px 22px 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .content {
+    padding: 30px 14px 20px;
+  }
+}

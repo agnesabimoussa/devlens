@@ -1,0 +1,263 @@
+﻿/* ── Base ─────────────────────────────────────────────────────────────────── */
+.page {
+  min-height: 100vh;
+  width: 100%;
+  background-color: #020818;
+  background-image:
+    radial-gradient(ellipse 60% 50% at 50% 0%, rgba(29, 78, 216, 0.12) 0%, transparent 70%),
+    radial-gradient(ellipse 40% 30% at 80% 80%, rgba(14, 165, 233, 0.06) 0%, transparent 60%);
+  transition: opacity 600ms ease-in-out, background-color 800ms ease-in-out;
+  opacity: 1;
+}
+
+.fadeOut {
+  background-color: #2a2a2a;
+  /* Keep opacity at 1 so the background transition is visible */
+  opacity: 1;
+  pointer-events: none;
+}
+
+/* Add a new class to fade the content but keep the background */
+.fadeOutContent {
+  opacity: 0;
+  transition: opacity 600ms ease-in-out;
+}
+
+.center {
+  min-height: 100vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 24px;
+  gap: 20px;
+}
+
+/* ── Logo row ─────────────────────────────────────────────────────────────── */
+.logoRow {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 4vw, 48px);
+}
+
+/* ── Hex ──────────────────────────────────────────────────────────────────── */
+.hexWrap {
+  flex-shrink: 0;
+}
+
+.hexSvg {
+  width: clamp(90px, 14vw, 148px);
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(0 0 32px rgba(29, 78, 216, 0.35));
+}
+
+/* Color bands — slide in from left */
+.band {
+  transform: translateX(-112px);
+  opacity: 0;
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 300ms ease;
+}
+
+.bandVisible {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+/* Hex border stroke draw */
+.hexBorder {
+  stroke-dasharray: 390;
+  stroke-dashoffset: 390;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 700ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hexBorderVisible {
+  stroke-dashoffset: 0;
+}
+
+/* Rings */
+.ring {
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.ringVisible {
+  opacity: 1;
+}
+
+/* Lens / crosshair elements */
+.lens {
+  opacity: 0;
+  transition: opacity 350ms ease;
+}
+
+.lensVisible {
+  opacity: 1;
+}
+
+/* ── Wordmark block ───────────────────────────────────────────────────────── */
+.wordmarkBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wordmarkVisible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.wordmark {
+  font-family: "Arial Black", Arial, sans-serif;
+  font-size: clamp(52px, 9vw, 112px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.dev {
+  color: #f1f5f9;
+}
+
+.lens2 {
+  color: #2563EB;
+}
+
+.subtitle {
+  font-family: Arial, sans-serif;
+  font-size: clamp(10px, 1.4vw, 15px);
+  font-weight: 400;
+  letter-spacing: 0.28em;
+  color: #475569;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.subtitleVisible {
+  opacity: 1;
+}
+
+/* ── Divider ──────────────────────────────────────────────────────────────── */
+.divider {
+  width: 0%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #1e3a5f 20%,
+    #2563eb 50%,
+    #1e3a5f 80%,
+    transparent 100%
+  );
+  transition: width 600ms cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: min(560px, 90vw);
+}
+
+.dividerVisible {
+  width: min(560px, 90vw);
+}
+
+/* ── Bottom row ───────────────────────────────────────────────────────────── */
+.bottomRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Category dots */
+.dots {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 3px;
+  opacity: 0;
+  transform: scale(0.3) translateY(6px);
+  transition:
+    opacity 300ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 300ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.dotVisible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+}
+
+/* Tagline words */
+.tagline {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.word {
+  display: inline-block;
+  font-family: Arial, sans-serif;
+  font-size: clamp(11px, 1.5vw, 13px);
+  font-weight: 400;
+  letter-spacing: 0.12em;
+  color: #64748b;
+  opacity: 0;
+  transform: translateY(6px);
+  transition:
+    opacity 350ms ease,
+    transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wordVisible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ── Reduced motion ───────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .hexBorder,
+  .ring,
+  .lens,
+  .wordmarkBlock,
+  .subtitle,
+  .divider,
+  .dot,
+  .word,
+  .page {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  .band,
+  .ring,
+  .lens,
+  .wordmarkBlock,
+  .subtitle,
+  .dot,
+  .word {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hexBorder {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .divider {
+    width: min(560px, 90vw) !important;
+  }
+}

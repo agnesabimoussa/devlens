@@ -1,0 +1,41 @@
+.hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 40px;
+}
+
+.heroLogo {
+  width: 44px;
+  height: 44px;
+  object-fit: contain;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+}
+
+.brandName {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: 0.1px;
+}
+
+.dev {
+  color: #ffffff;
+}
+
+.lens {
+  color: #6ec8ff;
+}
+
+.slogan {
+  margin: 7px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #b8bec8;
+}

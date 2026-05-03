@@ -17,7 +17,7 @@
   },
   "scripts": {
     "start": "react-scripts start",
-    "build": "react-scripts build",
+    "build": "react-scripts build && (if exist wwwroot rmdir /s /q wwwroot) && mkdir wwwroot && xcopy /E /I /Y build wwwroot && rmdir /s /q build",
     "test": "react-scripts test",
     "eject": "react-scripts eject"
   },

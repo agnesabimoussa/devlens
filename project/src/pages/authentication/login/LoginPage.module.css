@@ -1,0 +1,230 @@
+.page {
+  height: 100vh;
+  overflow: hidden;
+  background: #2a2a2a;
+  color: #e8e8e8;
+  font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+.content {
+  height: 100%;
+  padding: 40px 32px 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-y: auto;
+}
+
+.subtitle {
+  margin: 50px 0 20px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #d9d9d9;
+  max-width: 800px;
+}
+
+.loadingNotice {
+  width: min(100%, 760px);
+  margin: 18px 0 10px;
+}
+
+.errorMessage {
+  width: min(100%, 760px);
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #b84747;
+  border-radius: 10px;
+  background: rgba(184, 71, 71, 0.14);
+  color: #ffd2d2;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.formCard {
+  width: min(100%, 760px);
+  border: 1px solid #444;
+  border-radius: 18px;
+  background: #2e2e2e;
+  padding: 36px 32px 30px;
+}
+
+.label {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-size: 16px;
+  font-weight: 650;
+  color: #e6e6e6;
+}
+
+.input {
+  height: 50px;
+  border-radius: 10px;
+  border: 2px solid #1f4fa9;
+  background: #2c2c2c;
+  padding: 0 16px;
+  font-size: 14px;
+  font-family: "JetBrains Mono", "Consolas", monospace;
+  color: #9ea4ad;
+  outline: none;
+}
+
+.input::placeholder {
+  color: #8b8f96;
+}
+
+.tokenHint {
+  margin: 16px 0 24px;
+  font-size: 15px;
+  color: #cfcfcf;
+}
+
+.link {
+  color: #2d60d8;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.button {
+  width: 100%;
+  height: 50px;
+  border-radius: 10px;
+  border: 1px solid #5b5b5b;
+  background: transparent;
+  color: #ececec;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.button:hover {
+  background-color: #2d60d8;
+  border-color: #2d60d8;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(24, 81, 201, 0.3);
+}
+
+.divider {
+  margin: 24px 0 22px;
+  border-top: 1px solid #4c4c4c;
+}
+
+.notice {
+  text-align: center;
+  color: #d2d2d2;
+  font-size: 14px;
+  line-height: 1.35;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.notice p {
+  margin: 0;
+}
+
+@media (max-width: 1200px) {
+  .content {
+    padding: 30px 22px 24px;
+  }
+  .brandName {
+    font-size: 28px;
+  }
+  .slogan {
+    font-size: 15px;
+  }
+  .subtitle {
+    font-size: 18px;
+    margin-bottom: 30px;
+  }
+  .errorMessage {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .label {
+    font-size: 15px;
+    gap: 14px;
+  }
+  .input {
+    height: 46px;
+    font-size: 13px;
+  }
+  .tokenHint {
+    margin: 12px 0 18px;
+    font-size: 14px;
+  }
+  .button {
+    height: 46px;
+    font-size: 15px;
+  }
+  .notice {
+    font-size: 13px;
+    gap: 4px;
+  }
+}
+@media (max-width: 768px) {
+  .content {
+    padding: 80px 14px 18px;
+  }
+  .heroLogo {
+    width: 36px;
+    height: 36px;
+  }
+  .brandName {
+    font-size: 24px;
+  }
+  .slogan {
+    font-size: 13px;
+  }
+  .subtitle {
+    font-size: 16px;
+    margin-bottom: 20px;
+  }
+
+  .loadingNotice {
+    margin: 14px 0 8px;
+  }
+  .errorMessage {
+    margin-bottom: 12px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+  }
+  .formCard {
+    border-radius: 12px;
+    padding: 24px 14px 18px;
+  }
+  .label {
+    font-size: 14px;
+    gap: 10px;
+  }
+  .input {
+    height: 42px;
+    border-width: 2px;
+    border-radius: 10px;
+    font-size: 12px;
+    padding: 0 12px;
+  }
+  .tokenHint {
+    margin: 12px 0 16px;
+    font-size: 13px;
+  }
+  .button {
+    height: 44px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  .divider {
+    margin: 16px 0;
+  }
+  .notice {
+    font-size: 12px;
+    gap: 3px;
+  }
+}

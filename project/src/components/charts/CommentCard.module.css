@@ -1,0 +1,134 @@
+.commentItem {
+  background: #2a2a2a;
+  border: 1px solid #343434;
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: #d1d1d1;
+}
+
+.commentItem:hover {
+  border-color: #444444;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+
+.metaLeft {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.metaRight {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.metaChip {
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(110, 200, 255, 0.12);
+  border: 1px solid rgba(110, 200, 255, 0.18);
+  color: #bfeaff;
+  font-size: 0.75rem;
+}
+
+.metaPath {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.75rem;
+  color: #a7a7a7;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 520px;
+}
+
+.metaTime {
+  font-size: 0.75rem;
+  color: #9b9b9b;
+}
+
+.metaLink {
+  font-size: 0.75rem;
+  color: #6ec8ff;
+  text-decoration: none;
+}
+
+.metaLink:hover {
+  text-decoration: underline;
+}
+
+.details {
+  border-radius: 8px;
+}
+
+.summary {
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: baseline;
+}
+
+.preview {
+  color: #e6e6e6;
+  font-size: 0.9rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.toggleHint {
+  font-size: 0.75rem;
+  color: #9b9b9b;
+  flex: 0 0 auto;
+}
+
+.details[open] .toggleHint {
+  color: #bdbdbd;
+}
+
+.body {
+  margin-top: 12px;
+}
+
+.textBlock {
+  margin: 0 0 10px 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-size: 0.875rem;
+  color: #d1d1d1;
+}
+
+.codeBlock {
+  margin: 0 0 10px 0;
+  padding: 10px 12px;
+  background: #1e1e1e;
+  border: 1px solid #2d2d2d;
+  border-radius: 8px;
+  overflow: auto;
+  white-space: pre;
+}
+
+.codeBlock code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-size: 0.8rem;
+  color: #e6e6e6;
+}
+
+.empty {
+  color: #9b9b9b;
+  font-style: italic;
+  font-size: 0.85rem;
+}
