@@ -18,8 +18,10 @@ namespace project
 
         public static IWebHost BuildWebHost(string[] args) =>
             WebHost.CreateDefaultBuilder(args)
-                .UseUrls("http://0.0.0.0:5000")
+                .UseUrls($"http://0.0.0.0:{Environment.GetEnvironmentVariable("PORT") ?? "8080"}")
                 .UseStartup<Startup>()
                 .Build();
     }
 }
+// var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+// app.Run($"http://0.0.0.0:{port}");
