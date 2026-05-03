@@ -10,7 +10,7 @@ import Insights from "../../../components/charts/Insights";
 import Chart from "../../../components/charts/Chart";
 import ProgressChart from "../../../components/charts/ProgressChart";
 import AlertCard from "../../../components/charts/AlertCard";
-import { categoryColors, categoryHexColors } from "../../../colors/CategoryColors";
+// import { categoryColors, categoryHexColors } from "../../../colors/CategoryColors";
 
 
 export default function DashboardPage() {
@@ -119,6 +119,29 @@ export default function DashboardPage() {
     { name: 'Docs', value: totalDocsIssues / totalComments * 100 || 0 },
     { name: 'Unknown', value: totalUnknownIssues / totalComments * 100 || 0 },
   ].filter(d => d.value > 0);
+
+  // temp error fix for build errors
+  const categoryColors = {
+    Naming: "blue",
+    Logic: "rose",
+    Performance: "amber",
+    Security: "red",
+    Style: "violet",
+    Test: "emerald",
+    Docs: "cyan",
+    Unknown: "gray"
+};
+
+const categoryHexColors = {
+    Naming: "#3b82f6",
+    Logic: "#f43f5e",
+    Performance: "#fbbf24",
+    Security: "#ef4444",
+    Style: "#8b5cf6",
+    Test: "#10b981",
+    Docs: "#06b6d4",
+    Unknown: "#6b7280"
+};
 
 
   // call get-dashboard-data endpoint to get the data for the dashboard
