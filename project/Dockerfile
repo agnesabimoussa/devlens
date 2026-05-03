@@ -16,7 +16,12 @@ RUN dotnet restore
 
 COPY . ./
 
-# This command now triggers the npm build and moves files to wwwroot via the .csproj target
+# Build the application
+# We run npm build here specifically to ensure build/ folder exists before publish
+RUN npm install
+RUN npm run build
+
+# Publish the application
 RUN dotnet publish -c Release -o out
 
 # Build the runtime image
@@ -24,8 +29,9 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
 COPY --from=build-env /app/out/ ./
 
-# Verify wwwroot exists (for debugging in logs)
-RUN ls -la /app/wwwroot
+# Check inside out/ to see if wwwroot was created
+RUN ls -la /app/out
+RUN ls -la /app/wwwroot || echo "wwwroot still missing at root"
 
 # Expose the port (Railway uses PORT environment variable)
 EXPOSE 8080

@@ -3,9 +3,9 @@
     <TargetFramework>net8.0</TargetFramework>
     <NoWarn>SKEXP0070</NoWarn>
   </PropertyGroup>
-  <PropertyGroup>
-    <EnableDefaultContentItems>false</EnableDefaultContentItems>
-  </PropertyGroup>
+
+  <!-- IMPORTANT: Removing the block that disabled wwwroot content -->
+
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.RateLimiting" Version="7.0.0-rc.2.22476.2" />
@@ -32,13 +32,13 @@
 
   <!-- Add this Target to ensure the frontend is built during 'dotnet publish' -->
   <Target Name="PublishFrontend" BeforeTargets="Publish">
-    <Message Importance="high" Text="Installing npm dependencies..." />
-    <Exec Command="npm install" />
-    <Message Importance="high" Text="Building frontend..." />
-    <Exec Command="npm run build" />
     <ItemGroup>
       <DistFiles Include="build\**" />
-      <ResolvedFileToPublish Include="@(DistFiles->'%(FullPath)')" Exclude="@(ResolvedFileToPublish)">
+    </ItemGroup>
+    <Message Importance="high" Text="Copying build files to wwwroot... Files found: @(DistFiles->Count())" />
+    <Copy SourceFiles="@(DistFiles)" DestinationFolder="wwwroot\%(RecursiveDir)" SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <ResolvedFileToPublish Include="wwwroot\**">
         <RelativePath>wwwroot\%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
         <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
         <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
