@@ -1,0 +1,14 @@
+{
+  "files": {
+    "main.css": "/static/css/main.e51f48f8.css",
+    "main.js": "/static/js/main.1aaed4b1.js",
+    "static/media/devlens_logo.png": "/static/media/devlens_logo.eb0d24336dea959de677.png",
+    "index.html": "/index.html",
+    "main.e51f48f8.css.map": "/static/css/main.e51f48f8.css.map",
+    "main.1aaed4b1.js.map": "/static/js/main.1aaed4b1.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.e51f48f8.css",
+    "static/js/main.1aaed4b1.js"
+  ]
+}
