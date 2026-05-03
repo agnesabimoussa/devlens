@@ -30,19 +30,11 @@
     </Content>
   </ItemGroup>
 
-  <!-- Add this Target to ensure the frontend is built during 'dotnet publish' -->
   <Target Name="PublishFrontend" BeforeTargets="Publish">
     <ItemGroup>
       <DistFiles Include="build\**" />
     </ItemGroup>
     <Message Importance="high" Text="Copying build files to wwwroot... Files found: @(DistFiles->Count())" />
-    <Copy SourceFiles="@(DistFiles)" DestinationFolder="wwwroot\%(RecursiveDir)" SkipUnchangedFiles="true" />
-    <ItemGroup>
-      <ResolvedFileToPublish Include="wwwroot\**">
-        <RelativePath>wwwroot\%(RecursiveDir)%(Filename)%(Extension)</RelativePath>
-        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-        <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
-      </ResolvedFileToPublish>
-    </ItemGroup>
+    <Copy SourceFiles="@(DistFiles)" DestinationFolder="$(PublishDir)wwwroot\%(RecursiveDir)" SkipUnchangedFiles="true" />
   </Target>
 </Project>

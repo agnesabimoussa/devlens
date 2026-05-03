@@ -17,7 +17,6 @@ RUN dotnet restore
 COPY . ./
 
 # Build the application
-# We run npm build here specifically to ensure build/ folder exists before publish
 RUN npm install
 RUN npm run build
 
@@ -29,11 +28,15 @@ FROM mcr.microsoft.com/dotnet/aspnet:8.0
 WORKDIR /app
 COPY --from=build-env /app/out/ ./
 
-# Check inside out/ to see if wwwroot was created
-RUN ls -la /app/out
-RUN ls -la /app/wwwroot || echo "wwwroot still missing at root"
+# Verify wwwroot exists in the final working directory
+RUN ls -la /app/wwwroot || echo "REPORT: wwwroot is MISSING!"
 
 # Expose the port (Railway uses PORT environment variable)
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+
+ENTRYPOINT ["dotnet", "project.dll"]
+
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
 
