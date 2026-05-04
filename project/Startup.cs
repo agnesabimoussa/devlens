@@ -53,10 +53,10 @@ namespace project
             
             services.AddDbContext<AppDbContext>(options =>
             {
-                var connectionString = Environment.GetEnvironmentVariable("SUPABASE_CONNECTION_STRING") 
+                var connectionString = Environment.GetEnvironmentVariable("MYSQL_URL") 
                                        ?? Configuration.GetConnectionString("DefaultConnection");
 
-                options.UseNpgsql(connectionString);
+                options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
             });
             services.AddControllersWithViews();
             services.AddDistributedMemoryCache(); // REQUIRED for Sessions

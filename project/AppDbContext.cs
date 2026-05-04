@@ -22,6 +22,18 @@ namespace project
         public DbSet<ReviewComment> ReviewComments { get; set; }
         public DbSet<Classification> Classifications { get; set; }
 
+        protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        {
+            if (!optionsBuilder.IsConfigured)
+            {
+                var connectionString = System.Environment.GetEnvironmentVariable("MYSQL_URL");
+                if (!string.IsNullOrEmpty(connectionString))
+                {
+                    optionsBuilder.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+                }
+            }
+        }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             // unique GithubLogin
