@@ -45,11 +45,15 @@ namespace project
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("DevLens");
             }).AddHttpMessageHandler<GitHubPerTokenRateLimitHandler>();
 
-            services.AddKernel()
-                .AddOllamaChatCompletion(
-                    endpoint: new Uri("http://localhost:11434"),
-                    modelId: "gemma3:27b-cloud"
-                );
+            var env = services.BuildServiceProvider().GetRequiredService<IWebHostEnvironment>();
+            if (env.IsDevelopment())
+            {
+                services.AddKernel()
+                    .AddOllamaChatCompletion(
+                        endpoint: new Uri("http://localhost:11434"),
+                        modelId: "gemma3:27b-cloud"
+                    );
+            }
             
             services.AddDbContext<AppDbContext>(options =>
             {
@@ -76,13 +80,9 @@ namespace project
             {
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 db.Database.Migrate();
-            }
-
-            app.UseDefaultFiles();
-            app.UseStaticFiles();
-            app.UseSession();
             
-            app.UseRouting();
+            app.UseRouting();   // Moved up
+            app.UseSession();
             
             app.UseEndpoints(endpoints =>
             {
