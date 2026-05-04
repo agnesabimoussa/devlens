@@ -59,7 +59,7 @@ namespace project
 
             services.AddKernel()
                 .AddOpenAIChatCompletion(
-                    modelId: "qwen-qwq-32b",
+                    modelId: "groq/compound",
                     apiKey: groqApiKey,
                     endpoint: new Uri("https://api.groq.com/openai/v1")
                 );
