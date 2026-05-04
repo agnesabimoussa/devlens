@@ -22,7 +22,5 @@ yarn-error.log*
 
 bin
 obj
-Migrations
 node_modules
-
 .env

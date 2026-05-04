@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
+using System.Linq;
 // DateTime import
 using DateTime = System.DateTime;
 // ICollection import
@@ -69,6 +70,17 @@ namespace project
             .HasOne(c => c.ReviewComment)       // Classification has one ReviewComment
             .WithOne(rc => rc.Classification) // ReviewComment has zero or one Classification
             .HasForeignKey<Classification>(c => c.CommentId);
+
+            // Force MySQL compatible DateTime format
+            foreach (var entityType in modelBuilder.Model.GetEntityTypes())
+            {
+                var properties = entityType.GetProperties()
+                    .Where(p => p.ClrType == typeof(System.DateTime) || p.ClrType == typeof(System.DateTime?));
+                foreach (var property in properties)
+                {
+                    property.SetColumnType("datetime(6)");
+                }
+            }
         }
     }
 
