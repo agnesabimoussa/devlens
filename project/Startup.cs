@@ -50,10 +50,17 @@ namespace project
             }).AddHttpMessageHandler<GitHubPerTokenRateLimitHandler>();
 
 #pragma warning disable SKEXP0010
+            var groqApiKey = Configuration["GROQ_API_KEY"];
+            if (string.IsNullOrEmpty(groqApiKey))
+            {
+                // This will help us confirm if the environment variable is actually visible to the app
+                Console.WriteLine("[Warning]: GROQ_API_KEY is missing from configuration.");
+            }
+
             services.AddKernel()
                 .AddOpenAIChatCompletion(
-                    modelId: "qwen/qwen3-32b",
-                    apiKey: Configuration["GROQ_API_KEY"],
+                    modelId: "qwen-qwq-32b",
+                    apiKey: groqApiKey,
                     endpoint: new Uri("https://api.groq.com/openai/v1")
                 );
 #pragma warning restore SKEXP0010

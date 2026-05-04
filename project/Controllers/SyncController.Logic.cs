@@ -376,8 +376,11 @@ namespace project.Controllers
                 // Validate if content is one of the allowed categories
                 return ValidCategories.Contains(content) ? content : "UNKNOWN";
             }
-            catch
+            catch (Exception ex)
             {
+                // Temporarily log the error to console to see it in Railway logs
+                Console.WriteLine($"[Groq LLM Error]: {ex.Message}");
+                if (ex.InnerException != null) Console.WriteLine($"[Inner Error]: {ex.InnerException.Message}");
                 return "UNKNOWN";
             }
         }
