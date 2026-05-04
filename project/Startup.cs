@@ -49,14 +49,14 @@ namespace project
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("DevLens");
             }).AddHttpMessageHandler<GitHubPerTokenRateLimitHandler>();
 
-            if (_env.IsDevelopment())
-            {
-                services.AddKernel()
-                    .AddOllamaChatCompletion(
-                        endpoint: new Uri("http://localhost:11434"),
-                        modelId: "gemma3:27b-cloud"
-                    );
-            }
+#pragma warning disable SKEXP0010
+            services.AddKernel()
+                .AddOpenAIChatCompletion(
+                    modelId: "qwen-qwq-32b",
+                    apiKey: Configuration["GROQ_API_KEY"],
+                    endpoint: new Uri("https://api.groq.com/openai/v1")
+                );
+#pragma warning restore SKEXP0010
             
             services.AddDbContext<AppDbContext>(options =>
             {
