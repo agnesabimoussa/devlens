@@ -53,9 +53,10 @@ namespace project
             
             services.AddDbContext<AppDbContext>(options =>
             {
-                var connectionString = Configuration.GetConnectionString("DefaultConnection");
+                var connectionString = Environment.GetEnvironmentVariable("MYSQL_URL") 
+                                       ?? Configuration.GetConnectionString("DefaultConnection");
 
-                options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
+                options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 0)));
             });
             services.AddControllersWithViews();
             services.AddDistributedMemoryCache(); // REQUIRED for Sessions
