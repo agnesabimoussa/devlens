@@ -52,7 +52,7 @@ namespace project
 #pragma warning disable SKEXP0010
             services.AddKernel()
                 .AddOpenAIChatCompletion(
-                    modelId: "qwen-qwq-32b",
+                    modelId: "qwen/qwen3-32b",
                     apiKey: Configuration["GROQ_API_KEY"],
                     endpoint: new Uri("https://api.groq.com/openai/v1")
                 );
