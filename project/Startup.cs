@@ -81,6 +81,17 @@ namespace project
             app.UseDefaultFiles();
             app.UseStaticFiles();
             app.UseSession();
+            
+            app.UseRouting();
+            
+            app.UseEndpoints(endpoints =>
+            {
+                endpoints.MapControllers();
+                // This ensures that any request that doesn't match an API route 
+                // is sent to index.html so React can handle the routing.
+                endpoints.MapFallbackToFile("index.html");
+            });
+
             app.UseMvc();
         }
     }
