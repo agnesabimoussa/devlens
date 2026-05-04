@@ -10,14 +10,18 @@ using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
+using Microsoft.Extensions.Hosting;
 using project.Services.GitHub;
 
 namespace project
 {
     public class Startup
     {
+        private readonly IWebHostEnvironment _env;
+
         public Startup(IWebHostEnvironment env)
         {
+            _env = env;
             var builder = new ConfigurationBuilder()
                 .SetBasePath(env.ContentRootPath)
                 .AddJsonFile("appsettings.json", optional: false, reloadOnChange: true)
@@ -45,8 +49,7 @@ namespace project
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("DevLens");
             }).AddHttpMessageHandler<GitHubPerTokenRateLimitHandler>();
 
-            var env = services.BuildServiceProvider().GetRequiredService<IWebHostEnvironment>();
-            if (env.IsDevelopment())
+            if (_env.IsDevelopment())
             {
                 services.AddKernel()
                     .AddOllamaChatCompletion(
@@ -80,6 +83,10 @@ namespace project
             {
                 var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
                 db.Database.Migrate();
+            }
+
+            app.UseDefaultFiles();
+            app.UseStaticFiles();
             
             app.UseRouting();   // Moved up
             app.UseSession();
@@ -91,8 +98,6 @@ namespace project
                 // is sent to index.html so React can handle the routing.
                 endpoints.MapFallbackToFile("index.html");
             });
-
-            app.UseMvc();
         }
     }
 }
