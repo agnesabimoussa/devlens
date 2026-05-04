@@ -53,7 +53,7 @@ namespace project
             
             services.AddDbContext<AppDbContext>(options =>
             {
-                var connectionString = Environment.GetEnvironmentVariable("MYSQL_URL") 
+                var connectionString = Environment.GetEnvironmentVariable("MYSQL_PUBLIC_URL")
                                        ?? Configuration.GetConnectionString("DefaultConnection");
 
                 options.UseMySql(connectionString, new MySqlServerVersion(new Version(8, 0, 0)));
