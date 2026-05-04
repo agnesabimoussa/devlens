@@ -53,8 +53,7 @@ namespace project
             
             services.AddDbContext<AppDbContext>(options =>
             {
-                var connectionString = Environment.GetEnvironmentVariable("MYSQL_URL") 
-                                       ?? Configuration.GetConnectionString("DefaultConnection");
+                var connectionString = Configuration.GetConnectionString("DefaultConnection");
 
                 options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString));
             });
@@ -73,6 +72,12 @@ namespace project
         // This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
         public void Configure(IApplicationBuilder app, IWebHostEnvironment env, ILoggerFactory loggerFactory)
         {
+            using (var scope = app.ApplicationServices.GetRequiredService<IServiceScopeFactory>().CreateScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                db.Database.Migrate();
+            }
+
             app.UseDefaultFiles();
             app.UseStaticFiles();
             app.UseSession();
