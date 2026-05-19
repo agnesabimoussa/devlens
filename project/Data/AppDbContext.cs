@@ -6,7 +6,7 @@ using DateTime = System.DateTime;
 // ICollection import
 using System.Collections.Generic;
 
-namespace project
+namespace project.Data
 {
     public class AppDbContext : DbContext
     {
@@ -92,7 +92,7 @@ namespace project
         public string GitHubLogin { get; set; } // unique value - error if two users with same login try to save
         public string Name { get; set; }
         public string ProfileUrl { get; set; }
-        public DateTime CreatedAt {get; set; } = TimeUtil.NowBeirut();
+        public DateTime CreatedAt {get; set; } = BeirutTimeConverter.TimeUtil.NowBeirut();
 
         // Navigation Properties
         public ICollection<Session> Sessions { get; set; }
@@ -109,7 +109,7 @@ namespace project
         public string SessionToken {get; set;} // unique
         public string GithubToken {get; set;}
         public string  Scopes {get; set;}
-        public DateTime CreatedAt {get; set;} = TimeUtil.NowBeirut();
+        public DateTime CreatedAt {get; set;} = BeirutTimeConverter.TimeUtil.NowBeirut();
         // decide on expiration time -> never expires for now
         // public DateTime ExpiresAt {get; set;}
     }
@@ -122,7 +122,7 @@ namespace project
         public User User { get; set; } // Navigation Property
         public int PublicRepos { get; set; }
         public int PrivateRepos { get; set; }
-        public DateTime LastUpdated { get; set; } = TimeUtil.NowBeirut();
+        public DateTime LastUpdated { get; set; } = BeirutTimeConverter.TimeUtil.NowBeirut();
     }
 
 
@@ -137,7 +137,7 @@ namespace project
         public string Type {get; set;}
         public string Status {get; set;} // active, disabled, archived
         public bool Selected {get; set;} = true; // selected or not for sync
-        public DateTime LastSyncedAt {get; set;} = TimeUtil.NowBeirut();
+        public DateTime LastSyncedAt {get; set;} = BeirutTimeConverter.TimeUtil.NowBeirut();
         public DateTime CreatedAt {get; set;}
         public ICollection<ReviewComment> ReviewComments { get; set; } // Navigation Property
     }
@@ -164,6 +164,6 @@ namespace project
         public int CommentId {get; set;} //FK
         public ReviewComment ReviewComment { get; set; } // Navigation Property
         public string Category {get; set;}
-        public DateTime ClassifiedAt {get; set;} = TimeUtil.NowBeirut();
+        public DateTime ClassifiedAt {get; set;} = BeirutTimeConverter.TimeUtil.NowBeirut();
     }
 }

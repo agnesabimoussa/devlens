@@ -4,8 +4,6 @@
     <NoWarn>SKEXP0070</NoWarn>
   </PropertyGroup>
 
-  <!-- IMPORTANT: Removing the block that disabled wwwroot content -->
-
   <ItemGroup>
     <PackageReference Include="DotNetEnv" Version="3.2.0" />
     <PackageReference Include="Microsoft.AspNetCore.RateLimiting" Version="7.0.0-rc.2.22476.2" />
