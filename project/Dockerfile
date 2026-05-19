@@ -17,8 +17,8 @@ RUN dotnet restore
 COPY . ./
 
 # Build the application
-RUN npm install
-RUN npm run build
+RUN cd ClientApp && npm install
+RUN cd ClientApp && npm run build
 
 # Publish the application
 RUN dotnet publish -c Release -o out
