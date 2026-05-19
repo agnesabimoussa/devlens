@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using project.Data;
-using project.Data.BeirutTimeConverter;
+using project.Services.BeirutTimeConverter;
 
 namespace project.Controllers
 {

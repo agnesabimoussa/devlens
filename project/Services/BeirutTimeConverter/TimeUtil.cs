@@ -1,6 +1,6 @@
 using System;
 
-namespace project.Data.BeirutTimeConverter
+namespace project.Services.BeirutTimeConverter
 {
     public static class TimeUtil
     {
