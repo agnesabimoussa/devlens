@@ -43,7 +43,11 @@ namespace project.Controllers
             }
         }
         
+
+        // Post request because we are sending data to the server
         [HttpPost("login")]
+        // asynchronous task because we will be making async calls to GitHub API and database
+        // IActionResult because we want to return different types of responses (Ok, BadRequest, Unauthorized, etc.)
         public async Task<IActionResult> Login([FromBody] LoginRequest payload)
         {
             if (payload == null || string.IsNullOrEmpty(payload.GithubToken))
@@ -105,6 +109,7 @@ namespace project.Controllers
                     Name = name,
                     ProfileUrl = profile
                 };
+                // linq to add user to db and save changes
                 _context.Users.Add(user);
                 await _context.SaveChangesAsync();
             }
@@ -173,6 +178,7 @@ namespace project.Controllers
         
 
         // get info based on the session token
+        // post request because we are sending data to the server
         [HttpPost("get-user")]
         public async Task<IActionResult> GetUser([FromBody] UserSessionToken data)
         {

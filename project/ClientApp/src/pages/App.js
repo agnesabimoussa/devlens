@@ -38,7 +38,6 @@ export default function App() {
   const [fadeOut, setFadeOut] = useState(false);
   const isMounted = useRef(true);
 
-  // ── Animation sequence ────────────────────────────────────────────────────
   useEffect(() => {
     isMounted.current = true;
     const t = [];
@@ -48,7 +47,6 @@ export default function App() {
       t.push(id);
     };
 
-    // Phase 1: bands slide in one by one (0–700ms)
     HEX_BANDS.forEach((_, i) => {
       at(i * 90, () => {
         setBandsVisible(prev => {
@@ -59,7 +57,6 @@ export default function App() {
       });
     });
 
-    // Phase 2: hex border draws (650ms)
     at(650, () => setHexBorderVisible(true));
 
     // Phase 3: lens crosshair appears (820ms)
@@ -74,7 +71,6 @@ export default function App() {
     // Phase 6: divider line (1250ms)
     at(1250, () => setDividerVisible(true));
 
-    // Phase 7: tagline words stagger (1350ms–1900ms)
     TAGLINE_WORDS.forEach((_, i) => {
       at(1350 + i * 100, () => {
         setWordsVisible(prev => {
@@ -85,7 +81,6 @@ export default function App() {
       });
     });
 
-    // Phase 8: dots pop in (1500ms–1850ms)
     CATEGORY_DOTS.forEach((_, i) => {
       at(1500 + i * 55, () => {
         setDotsVisible(prev => {
@@ -96,7 +91,6 @@ export default function App() {
       });
     });
 
-    // Phase 9: hold + fade out (2600ms)
     at(2600, () => setFadeOut(true));
 
     return () => {
@@ -105,7 +99,6 @@ export default function App() {
     };
   }, []);
 
-  // ── Session check + navigate after animation ──────────────────────────────
   useEffect(() => {
     let isMountedLocal = true;
 
@@ -117,7 +110,6 @@ export default function App() {
 
         const destination = data?.valid ? "/sync" : "/login";
 
-        // wait for fade-out before navigating (fade is 600ms, starts at 2600ms)
         setTimeout(() => {
           if (isMountedLocal) {
             if (data?.valid) localStorage.setItem("session_token", data.session_token);
@@ -138,7 +130,7 @@ export default function App() {
     <main className={`${styles.page} ${fadeOut ? styles.fadeOut : ""}`}>
       <div className={`${styles.center} ${fadeOut ? styles.fadeOutContent : ""}`}>
 
-        {/* ── Logo row ─────────────────────────────────────────────────────── */}
+        {/* logo */}
         <div className={styles.logoRow}>
 
           {/* Hex */}

@@ -23,7 +23,7 @@ namespace project.Controllers
             { "UNKNOWN", "We were unable to classify the pull request comments received." }
         };
 
-    
+    // post because we are sending data
         [HttpPost("dashboard-data")]
         public async Task<IActionResult> GetDashboardData([FromBody] UserSessionToken data) {
             if (data == null || string.IsNullOrEmpty(data.SessionToken))

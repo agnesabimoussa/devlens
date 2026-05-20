@@ -29,6 +29,7 @@ export default function LoginPage() {
     try {
       const response = await fetch("/api/sync/login", {
         method: "POST",
+        // Type of data being sent to the server is JSON
         headers: {
           "Content-Type": "application/json",
         },

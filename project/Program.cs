@@ -13,10 +13,11 @@ var builder = WebApplication.CreateBuilder(args);
 // Load .env variables
 DotNetEnv.Env.Load();
 
-// 1. Configure Services
+// 1. Configure Services (Dependency Injection)
 builder.Services.AddControllersWithViews();
 
 // GitHub API outbound client + per-token throttling
+// A single instance is created once and shared throughout the application's lifetime.
 builder.Services.AddSingleton<IGitHubRateLimiterStore, GitHubRateLimiterStore>();
 builder.Services.AddTransient<GitHubPerTokenRateLimitHandler>();
 builder.Services.AddHttpClient("GitHubApi", client =>
@@ -32,7 +33,7 @@ builder.Services.AddHttpClient("GitHubApi", client =>
 var groqApiKey = builder.Configuration["GROQ_API_KEY"];
 if (string.IsNullOrEmpty(groqApiKey))
 {
-    Console.WriteLine("[Warning]: GROQ_API_KEY is missing from configuration.");
+    Console.WriteLine("GROQ_API_KEY is missing from configuration.");
 }
 
 builder.Services.AddKernel()

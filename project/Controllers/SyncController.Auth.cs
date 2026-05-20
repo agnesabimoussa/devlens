@@ -59,6 +59,7 @@ namespace project.Controllers
 
         public SyncController(IConfiguration configuration, AppDbContext context, IHttpClientFactory httpClientFactory, IHttpContextAccessor httpContextAccessor, IChatCompletionService chatCompletionService)
         {
+            // constructor injection to receive the service in controller
             _configuration = configuration;
             _context = context;
             _httpClient = httpClientFactory.CreateClient("GitHubApi");
@@ -66,6 +67,7 @@ namespace project.Controllers
             _chatCompletionService = chatCompletionService;
         }
 
+        // get request to retrieve user info based on session token (read only operation)
         // check if user has a session or needs a new one
         [HttpGet("check-session")]
         public async Task<IActionResult> CheckSession()
@@ -89,7 +91,7 @@ namespace project.Controllers
             }
             catch (Exception ex)
             {
-                return StatusCode(500, new { error = "Internal Server Error", details = ex.Message, stack = ex.StackTrace });
+                return StatusCode(500, new { error = "Internal Server Error"});
             }
         }
 

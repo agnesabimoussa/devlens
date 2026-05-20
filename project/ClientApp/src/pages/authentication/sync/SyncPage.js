@@ -48,12 +48,12 @@ export default function SyncPage() {
         const response = await axios.post('/api/sync/get-user', { SessionToken: session_token });
 
         if (isMounted && response.data) {
-          console.log(response.data);
+          // console.log(response.data);
           navigate("/dashboard/overview");
         }
       } catch (error) {
         if (isMounted) {
-          setError(error.response?.data || 'We couldn’t sync your GitHub data right now. Please try again, or disconnect and reconnect your token.');
+          setError(error.response?.data || 'We couldn\'t sync your GitHub data right now. Please try again, or disconnect and reconnect your token.');
           setLoading(false);
         }
       }
