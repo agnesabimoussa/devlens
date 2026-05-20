@@ -271,12 +271,19 @@ namespace project.Controllers
 
             // for each repo get comments
             var repos = JsonConvert.DeserializeObject<List<dynamic>>(content);
+            var lastYearCutoff = DateTime.UtcNow.AddYears(-1);
+
             foreach (var repo in repos)
             {
+                string creationDate = repo.created_at;
+                var repoCreatedUtc = DateTime.Parse(creationDate, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal);
+
+                // Only sync repositories created in the last year to avoid API limit exhaustion
+                if (repoCreatedUtc < lastYearCutoff) continue;
+
                 string repoName = repo.name;
                 string repoFullName = repo.full_name;
                 bool isPrivate = bool.Parse(repo.@private.ToString());
-                string creationDate = repo.created_at;
                 string status = "active";
                 bool archived = bool.Parse(repo.archived.ToString());
                 bool disabled = bool.Parse(repo.disabled.ToString());
@@ -291,7 +298,7 @@ namespace project.Controllers
                     Type = isPrivate ? "private" : "public",
                     Status = status,
                     LastSyncedAt = syncStartedAtBeirut,
-                    CreatedAt = TimeUtil.FromUtcToBeirut(DateTime.Parse(creationDate, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal))
+                    CreatedAt = TimeUtil.FromUtcToBeirut(repoCreatedUtc)
                 };
                 
                 _context.Repositories.Add(repository);

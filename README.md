@@ -40,10 +40,13 @@ All endpoints are prefixed with `/api/sync`.
 - `POST /account-settings` — Retrieves user metadata and sync history.
 - `POST /get-scopes` — Returns the current token's permissions.
 
+## Optimization
+- **Date Filtering:** To prevent API rate limit exhaustion and ensure faster response times, DevLens only synchronizes repositories created within the **last 12 months**.
+
 ## Future Improvements
 - Server-side rendering (SSR)
-- Incremental repository fetching
-- Date-range filtering for large accounts
+- Fully incremental repository fetching (syncing only new updates)
+- User-customizable date ranges for historical analysis
 - LLM API rate limiting (30 req/min)
 
 ## References
