@@ -21,7 +21,7 @@ DevLens transforms your GitHub pull request history into a personal growth dashb
 - `devlens.sln` — Solution file
 
 ## Class Diagram
-! [Class Diagram](assets/devlens_class_diagram.png)
+![Class Diagram](assets/devlens_class_diagram.png)
 
 ## API Endpoints
 All endpoints are prefixed with `/api/sync`.
