@@ -7,7 +7,8 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y \
     curl \
     && curl -sL https://deb.nodesource.com/setup_18.x | bash - \
-    && apt-get install -y nodejs npm \
+    && apt-get install -y nodejs \
+    && (command -v npm || apt-get install -y npm) \
     && rm -rf /var/lib/apt/lists/*
 
 # Copy everything and restore
